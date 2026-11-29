@@ -24,6 +24,11 @@ apt-get install -y libegl1 libgles2 libgl1
 | `analyze REF.mp4 [--out DIR]` | Measures a reference: cuts, zoom moves (ORB affine), brightness strobes, SFX hits and whether they're synced to picture, music-bed curve. Writes `edit_map.md`, `motion.json`, `sfx.json`. |
 | `stretch RAW.mp4` | Pose-tracks the speaker and lists moments when the arms open wide (arm-span / shoulder-width ≥ 2.6). Use it to choose the flash point. |
 | `edit RAW.mp4 --out OUT.mp4 [--title "…"] [--flash-at S] [--music bed.wav] [--lang en]` | The full edit: silence jump cuts, wide/medium/tight framing plan centred on the face, captions, SFX on every framing change, grade and vignette, and the flash hook at the detected stretch. Also writes `OUT.mp4.plan.json`. |
+| `edit … --frame source` | Keeps the source aspect, with no crop (for landscape footage). Captions and punch-ins scale to fit. |
+| `edit … --flash-at S` | Puts the flash on a chosen moment, e.g. the first frame of a new take (find hard cuts with ffmpeg `select='gt(scene,0.25)'` or a contact sheet) |
+| `edit … --graphics gfx.json --no-captions` | Product popup cards (real store photos, auto-cropped to the garment), sticker-style FREE stamps that slam on with a shake, pill labels, badges, and keyword-only titles. Spec: `Graphics` docstring in `reel.py`. Example: `references/aura-offer-graphics.json`. |
+| `edit … --fix "heard=>meant"` | Corrects brand terms Whisper mishears in captions |
+| `edit … --props props.json` | Tees held in hands, tracked by pose. **The user rejected this look**; prefer `--graphics` popups. |
 | `flash RAW.mp4 --out OUT.mp4 --at S` | Only the flash hook, on an otherwise untouched clip |
 | `sfx --out DIR` | Exports the procedural, royalty-free SFX kit (shutter, flash, boom, whoosh, swoosh, tick, riser, glitch) |
 
@@ -67,3 +72,12 @@ For a new reference reel: `analyze` it, read `edit_map.md` and the contact sheet
 - Multi-angle comps, green-screen inserts, cloned-self comps and B-roll selection are creative work. The engine does A-roll only. Propose B-roll beats (from section 7 of the breakdown) and ask the user for footage.
 - The silhouette quality depends on the segmentation. Busy backgrounds or other people in frame can leak into the matte, so check the strobe frames.
 - Music: the user supplies a licensed track. Never pull copyrighted songs.
+
+## Client notes: Aura Miami (Jake)
+- **Locked preferences:**
+  - keep the footage's native aspect (no crop)
+  - **no running captions**: keyword pops only, at about 2.5× size, over the torso
+  - the flash goes on a **take boundary** after the bloopers, not on a gesture
+  - product moments use **popup cards with real store photos** and FREE stamps, not props in his hands
+- Brand line: "Too creative for nine to five". Captions read "**for nine to fivers**".
+- Product photos come from the connected Shopify store (`products { featuredMedia }`). They are back views on white, with the model's legs below; the auto-crop cuts at the hem, and hoodies need `"crop_bottom": 0.72`.

@@ -1,0 +1,158 @@
+{
+ "cards": [
+  {
+   "img": "created-to-create-tee-white-back.png",
+   "x": 0.15,
+   "y": 0.38,
+   "w": 0.17,
+   "in": 13.88,
+   "out": 18.5,
+   "rot": -4
+  },
+  {
+   "img": "one-of-none-tee-white-back.png",
+   "x": 0.85,
+   "y": 0.38,
+   "w": 0.17,
+   "in": 14.86,
+   "out": 18.5,
+   "rot": 4,
+   "stamp": "FREE",
+   "stamp_at": 15.3
+  },
+  {
+   "img": "nine-to-five-members-only-tee-black-back.png",
+   "x": 0.2,
+   "y": 0.55,
+   "w": 0.17,
+   "in": 15.98,
+   "out": 18.5,
+   "rot": 6
+  },
+  {
+   "img": "born-to-be-a-star-tee-black-back.png",
+   "x": 0.8,
+   "y": 0.55,
+   "w": 0.17,
+   "in": 16.82,
+   "out": 18.5,
+   "rot": -6,
+   "stamp": "FREE",
+   "stamp_at": 17.14
+  },
+  {
+   "img": "hoodie-created.png",
+   "x": 0.15,
+   "y": 0.44,
+   "w": 0.17,
+   "in": 18.9,
+   "out": 20.4,
+   "rot": -4,
+   "crop_bottom": 0.72
+  },
+  {
+   "img": "hoodie-ninetofive.png",
+   "x": 0.85,
+   "y": 0.44,
+   "w": 0.17,
+   "in": 19.58,
+   "out": 20.4,
+   "rot": 4,
+   "stamp": "FREE",
+   "stamp_at": 19.75,
+   "crop_bottom": 0.72
+  }
+ ],
+ "labels": [
+  {
+   "text": "BUY 1",
+   "x": 0.15,
+   "y": 0.86,
+   "in": 13.88,
+   "out": 15.98
+  },
+  {
+   "text": "BUY 2",
+   "x": 0.16,
+   "y": 0.86,
+   "in": 15.98,
+   "out": 18.5
+  },
+  {
+   "text": "+1 FREE",
+   "x": 0.85,
+   "y": 0.86,
+   "in": 14.86,
+   "out": 16.82
+  },
+  {
+   "text": "+2 FREE",
+   "x": 0.84,
+   "y": 0.86,
+   "in": 16.82,
+   "out": 18.5
+  }
+ ],
+ "badges": [
+  {
+   "text": "UP TO 3 FREE",
+   "x": 0.5,
+   "y": 0.1,
+   "in": 17.86,
+   "out": 18.5
+  },
+  {
+   "text": "HOODIES TOO",
+   "x": 0.5,
+   "y": 0.1,
+   "in": 19.58,
+   "out": 20.4
+  }
+ ],
+ "keywords": [
+  {
+   "big": "AURA MIAMI",
+   "big_at": 9.12,
+   "out": 9.85
+  },
+  {
+   "head": "ONCE IN A",
+   "head_at": 11.84,
+   "big": "LIFETIME",
+   "big_at": 12.36,
+   "out": 13.0
+  },
+  {
+   "head": "HALF THE",
+   "head_at": 22.96,
+   "big": "PRICE",
+   "big_at": 23.86,
+   "out": 24.6
+  },
+  {
+   "big": "GIFT IT",
+   "big_at": 24.84,
+   "out": 26.2
+  },
+  {
+   "head": "TOO CREATIVE",
+   "head_at": 29.4,
+   "big": "FOR NINE TO FIVERS",
+   "big_at": 30.12,
+   "out": 31.4
+  },
+  {
+   "head": "NOT MEANT FOR",
+   "head_at": 32.02,
+   "big": "A JOB",
+   "big_at": 32.48,
+   "out": 32.85
+  },
+  {
+   "big": "COP ONE",
+   "big_at": 33.32,
+   "out": 34.2
+  }
+ ],
+ "_note": "Aura Miami BOGO offer reel (source-second cues). Download the images from the store CDN first: https://cdn.shopify.com/s/files/1/0751/2860/2755/files/aura-miami-<name>.png; hoodie-created = created-to-create-hoodie-black-back, hoodie-ninetofive = nine-to-five-members-only-hoodie-dark-gray-back."
+}
