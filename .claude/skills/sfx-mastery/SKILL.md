@@ -49,7 +49,8 @@ Sources: `references/sources.md` (what each studied video taught, with timestamp
 11. **Match texture to the asset:** marker squeak for drawn lines, shutter for screenshots, cash printer for money (Clmzy rule 6). The client's offer reel used ka-ching on "half the price".
 12. **Whoosh across the cut:** let the tail bleed into the incoming shot so two setups feel like one motion. **Impact transient on frame 1 of the incoming shot**, and cut the music and riser dead on that frame for a full stop (Tim Runia).
 13. **Double riser:** a rumbling sub riser under a bright cymbal riser gives weight plus presence (Tim Runia).
-14. **Budget:** at most ~1 accent per 0.25 s and at most 2 simultaneous layers on a talking head, unless it's a designed hero moment.
+14. **Music bed:** −22 to −26 dB under speech, ducked a further 3–4 dB while talking, lifted ~4 dB on pure b-roll. UI SFX at −12 to −15 dB (Jason Cooper).
+15. **Budget:** at most ~1 accent per 0.25 s and at most 2 simultaneous layers on a talking head, unless it's a designed hero moment.
 
 ## Workflow
 1. **List the events** from the edit plan (`*.plan.json` from reel-director, the graphics JSON, transition times). Each event has a time and a type.

@@ -26,6 +26,12 @@ Animations in `reel-director` and `transitions` are defined by easing, so comput
 
 Always verify by measurement, not by ear alone. Find the audio transient in the mix and the frame where the motion stops (e.g. the area of the red stamp pixels stops shrinking). The gap must be ≤ 1 frame. On the Aura offer reel the stamp was measured at 13.562 s audio vs 13.567 s visual (5 ms).
 
+## Reference motion specs (Jason Cooper / Claude Code + Resolve workflow)
+- HUD / panel pop-up: scale 0 → 1.05 → 1.0 in ~10 frames (exponential overshoot). UI click or digital pop at −12 to −15 dB vs dialogue.
+- Title / chapter card: letters scale 0.85 → 1.0 with a slight vertical drift and glow/blur clearing over 8–12 frames. Pair with a low boom or sub thud plus an airy whoosh.
+- Whooshes for UI moves start **2 frames before** the movement begins; other SFX sit on the impact frame or 1–2 frames early for build-ups.
+- Stylised 2D graphics at **12 fps** inside a 24/30 fps timeline give a hand-made, paper-cutout feel.
+
 ## Character matching
 - **Size → pitch/weight:** small UI elements get high, short, glassy pops. Big cards and products get rounder pops plus a whoosh. Hero reveals get a sub hit.
 - **Material → texture:** paper/stamp gets a dry thud; glass UI a click; fabric a cloth swish; money a ka-ching; screens a glitch or click.

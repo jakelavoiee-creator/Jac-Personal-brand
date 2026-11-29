@@ -32,6 +32,13 @@ The videos were watched by Gemini (the YouTube download route is blocked from th
    - Score by emotion (7 categories); change music per section.
    - Stack 3–5 layers for compound transitions.
 
+3b. **Jason Cooper: Claude Code + DaVinci Resolve automated editing** (`fSJh8etPngU`, 19 min)
+   - Claude Code drives Resolve through the DaVinci Resolve MCP, makes motion graphics with **Hyperframes** (HTML + GSAP → MP4), rough cuts with WhisperX, and grades with a LUT at 75% key output.
+   - HUD pop 0 → 1.05 → 1.0 in ~10 frames; titles 0.85 → 1.0 over 8–12 frames with a sub boom.
+   - Whoosh 2 frames before the movement.
+   - UI SFX −12 to −15 dB; music −22 to −26 dB, ducked 3–4 dB.
+   - 12 fps stylised graphics.
+
 ## Tutorials
 4. **Joseph (Video Editing): "Master Viral Sound Design for Short-Form Content"** (`HqPDRa7i97s`)
    - Three stages: motion (whooshes), texture (clicks, bells, highlighter, data), risers and hits.
