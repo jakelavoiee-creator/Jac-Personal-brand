@@ -23,6 +23,7 @@ pitch  : semitones (vary repeats by +-1..3 so they never sound copy-pasted)
 speed  : playback rate (2.0 tightens clicks), applied with pitch
 hishelf: dB cut above 6 kHz (e.g. -6) to keep air/wind off the voice's sibilance
 fade   : seconds of fade-out on the tail (default 0.08)
+pre    : keep only this many seconds before the anchor (isolate one hit in a variations file)
 """
 import argparse, json, subprocess, sys, wave
 from pathlib import Path
@@ -84,6 +85,9 @@ def mix(cfg, voice, dur):
         if 0 < f < len(x): x[-f:] *= np.linspace(1, 0, f)
         g = ref * 10 ** (c.get("gain", -10) / 20) / (an["peak_amp"] + 1e-9)
         a = an[c.get("anchor", "onset")]
+        if c.get("pre") is not None:  # keep only `pre` s before the anchor (isolates one hit in a multi-take file)
+            cut = max(0, a - int(c["pre"] * SR)); x = x[cut:]; a -= cut
+            r = min(len(x), int(0.004 * SR)); x[:r] *= np.linspace(0, 1, r)
         i0 = int(round(c["t"] * SR)) - a
         s0 = max(0, -i0); i0 = max(0, i0)
         seg = x[s0:s0 + len(out) - i0] * g
@@ -110,6 +114,7 @@ def main():
     a = sp.add_parser("analyze"); a.add_argument("files", nargs="+")
     m = sp.add_parser("mix"); m.add_argument("cues"); m.add_argument("--voice", required=True)
     m.add_argument("--video", required=True); m.add_argument("--out", required=True)
+    m.add_argument("--master", type=float, default=-15.0, help="integrated LUFS target (social: -16..-14); pass nothing to keep -15")
     args = ap.parse_args()
     if args.cmd == "analyze":
         for f in args.files:
@@ -125,6 +130,17 @@ def main():
     tmp = Path(args.out).with_suffix(".mix.wav")
     with wave.open(str(tmp), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(out, -1, 1) * 32767).astype(np.int16).tobytes())
+    if args.master is not None:  # two-pass loudness master for social delivery (-16..-14 LUFS, true peak <= -1 dBTP)
+        meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(tmp), "-af",
+                               f"loudnorm=I={args.master}:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                              capture_output=True, text=True).stderr
+        js = json.loads(meas[meas.rfind("{"):meas.rfind("}") + 1])
+        af = (f"loudnorm=I={args.master}:TP=-1.5:LRA=11:measured_I={js['input_i']}:measured_TP={js['input_tp']}:"
+              f"measured_LRA={js['input_lra']}:measured_thresh={js['input_thresh']}:offset={js['target_offset']}:linear=true")
+        mastered = tmp.with_suffix(".master.wav")
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-af", af, "-ar", str(SR), str(mastered)], check=True)
+        tmp = mastered
+        print(f"mastered: input {js['input_i']} LUFS / {js['input_tp']} dBTP -> target {args.master} LUFS, TP -1.5")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", args.video, "-i", str(tmp), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                     "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", args.out], check=True)
     print("->", args.out)

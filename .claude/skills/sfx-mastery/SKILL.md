@@ -36,6 +36,9 @@ Sources: `references/sources.md` (what each studied video taught, with timestamp
 | Product, fabric, garment moment | `cloth` swish | under the move | −16 dB |
 
 ## The rules (with where they came from)
+0. **Hits land 1 frame AFTER their picture** (HyperFrames `sound.md`, measured on their launch films: light arrives before sound, so an early sound feels wrong sooner than a late one). Pops, stamps, impacts and ka-chings: `t` = event frame + 1/fps. Whooshes peak on the fastest frame. Risers crest 1 frame **before** the impact (Clmzy).
+0b. **Master for social: −16 to −14 LUFS integrated, true peak ≤ −1 dBTP.** `sfx.py mix` masters to −15 by default (two-pass loudnorm). Each hit sits 3–6 dB over the music bed. A bed with most of its energy under 150 Hz plays as nothing on a phone speaker.
+0c. **Rotate 2–3 takes of any repeated sound.** The same whoosh on every cut is "the most common tell" (HyperFrames). Use the riser-into-impact **once** per film, on the payoff.
 1. **Align the anchor, not the file start.** A whoosh's loudest point must sit on the peak-motion-blur frame (Joseph 05:06–05:13). Clicks, pops and impacts align their **onset**. Risers align their **end**. Real files carry silence and build-up: the reference whoosh peaks 511 ms in, so dropping it "at the cut" makes it half a second late. `sfx.py analyze` measures this for you.
 2. **Never let a meaningful movement happen silently** (Clmzy rule 1), but **not every jump cut needs a sound**. In the reference reel only 38–56% of edits carried a hit; the rest stay clean. Sound the moves the viewer *should* notice.
 3. **Layer 2–5 sounds for big moments**, not one (Skymography; Let's Talk Sound Design, which goes up to 10). Example: whoosh + pop for a card, stamp + low impact for a slam, riser + boom + click for a reveal. Supporting layers sit −5, −8 and −10 dB under the lead layer.

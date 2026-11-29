@@ -81,3 +81,12 @@ For a new reference reel: `analyze` it, read `edit_map.md` and the contact sheet
   - product moments use **popup cards with real store photos** and FREE stamps, not props in his hands
 - Brand line: "Too creative for nine to five". Captions read "**for nine to fivers**".
 - Product photos come from the connected Shopify store (`products { featuredMedia }`). They are back views on white, with the model's legs below; the auto-crop cuts at the hem, and hoodies need `"crop_bottom": 0.72`.
+
+## HyperFrames graphics (preferred for popups, stamps, badges and kinetic titles)
+`scripts/hf_gfx.py graphics.json --plan edit.plan.json --size WxH --duration D --out proj/` builds a transparent HyperFrames overlay from the same graphics JSON. It uses GSAP back.out springs, a stamp that slams in with power4.in plus a card shake, per-letter kinetic titles, and render-time motion blur. It also writes `sync.json`, with every event frame computed from the easing curves, for the sfx-mastery cue sheet.
+- Render: `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs render --format mov -w 4 -o overlay.mov` (ProRes 4444 with alpha), then `ffmpeg -i base.mp4 -i overlay.mov -filter_complex overlay=0:0:format=auto,format=yuv420p ...`.
+- **Pitfalls found the hard way:**
+  - An `<img>` tag stalls the render at 0 frames, so draw images as CSS `background-image` data URIs.
+  - Inter only exists at weights 400, 700 and 900 offline. Any other weight fetches Google Fonts and hangs when that's blocked.
+  - Follow the contract: html/body sized to the frame, `data-start="0"` on the root, `tl.seek(0)`.
+- `check --json` flags unreadable holds (`line_unread`: hold about 0.5 s + 0.3 s per word). Fix them before rendering.
