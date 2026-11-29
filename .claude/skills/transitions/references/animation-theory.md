@@ -58,6 +58,14 @@ Use 3–5 kinds per film, each caused by something on screen. At most a third of
   - A sound bridge (music or a whoosh tail across the cut, per Tim Runia) makes two setups one motion.
 - **Smash cut:** a riser into hard silence, or loud into quiet. The contrast is the effect.
 
+## 4b. Craft notes from the studied tutorials
+- **Squash on impact:** move the anchor point to the contact edge before scaling, so text squashes into the surface it hits (Daniel Batal, motion titles).
+- **Blend modes** (screen, linear light) integrate overlays with the footage instead of pasting them on top (Daniel Batal).
+- **Film for the edit:** the speaker can "act" to text or effects that will be added later, e.g. pointing at where a card will land (Daniel Batal). Brief the client on this before the shoot.
+- **Gaze continuity:** the speaker's eye-line must not jump across cuts (retention-editing breakdown).
+- **Guide the eye:** never leave a static image. Use a highlight, blur, hue shift or slow push to direct focus (retention-editing breakdown).
+- **Invisible is the goal:** "if you don't notice the transition, the editor did a good job" (finzar, 1.4M views).
+
 ## 5. Motion + sound = emotion (the combined grammar)
 | Emotion wanted | Motion | Sound |
 |---|---|---|

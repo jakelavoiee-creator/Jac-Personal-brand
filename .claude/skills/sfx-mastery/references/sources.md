@@ -64,8 +64,25 @@ The videos were watched by Gemini (the YouTube download route is blocked from th
    - Whoosh peak 511 ms into the file; ka-ching 371 ms; low impact 243 ms; stamp 14 ms.
    - This is why anchors must be measured per file.
 
-## Pending (queued; fold in when they arrive)
-- Herman Huang: 3 Secrets (`tzfzkTAQsnE`), needs a retry
-- Gavin Herman (`9jBic4IDfxA`), Joseph's complete guide (`98CzEo5PIZ4`)
-- finzar transitions (`coeikLd0R84`), retention editing (`sLgHqZSe2o0`)
-- Daniel Batal motion titles (`t_PPy3H1Q64`), Kristina animation basics (`rzOkHC5tZyA`)
+## Overnight study batch (folded in)
+- **Gavin Herman: "How To Sound Design ANY Video In 15 Minutes"** (`9jBic4IDfxA`)
+  - 3-pass system: vocals → SFX → music.
+  - 5-plugin vocal chain.
+  - SHAPE: Source, Hone, Amplify (low, mid, high layers), Place, Environment.
+  - Music CFP: Choose, Fit, Polish. EQ-scoop 500 Hz–3 kHz under the voice; reversed downbeat as the riser into the next track; reverb tail out; submix.
+- **Herman Huang: "3 Sound Design Secrets That Feel Like CHEATING"** (`tzfzkTAQsnE`, 1.1M): three-band whoosh layering, a de-esser pocket on the music, genre-matched packs, intentional mismatch, reverse-beat riser, reverb fade-out.
+- **"How PRO Editors Sound Design $100K Broadcast Commercials"** (`IKEksVNckCo`): delete the music first; "what is the sound of the shot?"; ambience → dialogue/room tone → SFX → music.
+- **Hormozi-style captions** (`O6-1Bd6SaXg`, 859K): see `viral-edit/references/caption-design.md`.
+- **Retention editing** (`sLgHqZSe2o0`): captions ≤ 3 words, gaze continuity, stems for topic changes, strategic drops.
+- **Short-form guides** (`R9Uu0JtvyMg` 756K, `dn9WHInXzGM` 605K, `MJHpo7pOaLg` 914K): 5-second hook, ≤ 19-character caption lines, cut the music on punchlines, white minimal layouts with shadows and grids, cubic easing on keyframes.
+- **Finished-piece EDLs:**
+  - Kvell Apparel (`OaVsCM0Zeio`, 574K): beat-locked hard cuts, foley only on visible actions, no graphic SFX.
+  - LangEase (`SgmuplXU2iY`, 451K): every UI action sounded, kinetic type on the beat.
+  - Iman-Gadzhi-style edit (`a4XpUhZ6si0`); street-clothing promos (`5i0vYvWcaGo`, `gbLmku5QACM`); SaaS explainer SFX (`7RA88Ds5dTQ`).
+- **Motion:** Daniel Batal motion titles (`t_PPy3H1Q64`); Kristina, animation SFX basics (`rzOkHC5tZyA`); finzar transitions (`coeikLd0R84`, 1.4M).
+- **Instagram reference** (Villa Surin "AI edits are trash… then Claude edited this"): basis of `viral-edit`.
+- **HeyGen HyperFrames references** (motion.md, sound.md, captions.md, overlays.md): measured motion and sound craft from their launch films.
+
+## Still pending
+- Joseph's complete 2025 guide (`98CzEo5PIZ4`): the connection reset; retry.
+

@@ -53,7 +53,11 @@ Sources: `references/sources.md` (what each studied video taught, with timestamp
 12. **Whoosh across the cut:** let the tail bleed into the incoming shot so two setups feel like one motion. **Impact transient on frame 1 of the incoming shot**, and cut the music and riser dead on that frame for a full stop (Tim Runia).
 13. **Double riser:** a rumbling sub riser under a bright cymbal riser gives weight plus presence (Tim Runia).
 14. **Music bed:** −22 to −26 dB under speech, ducked a further 3–4 dB while talking, lifted ~4 dB on pure b-roll. UI SFX at −12 to −15 dB (Jason Cooper).
-15. **Budget:** at most ~1 accent per 0.25 s and at most 2 simultaneous layers on a talking head, unless it's a designed hero moment.
+15. **Work in passes, music last** ($100K commercial breakdown): mute the music and ask "what is the sound of this shot?". Then go ambience → dialogue (trim noises, fill gaps with room tone) → SFX → music. Music lulls you into thinking the sound design is finished when it isn't.
+16. **Carve a pocket instead of only ducking** (Herman Huang, Gavin Herman): EQ-scoop or de-ess the *music* around 500 Hz–3 kHz under the voice.
+17. **Genre-matched packs:** streetwear and commercial promos get sleek cinematic transitions, not raw gritty beat hits (Herman Huang). **Match the sound's weight to the motion's scale:** a broad whoosh for full-screen moves, a crisp swish for small details (Kristina, animation SFX).
+18. **Music entries and exits:** a reversed downbeat as the riser into a song; exit by cutting before the next beat and letting a reverb tail ring (Herman Huang, Gavin Herman). Cut the music dead on 1–2 punchlines per video (short-form guides).
+19. **Budget:** at most ~1 accent per 0.25 s and at most 2 simultaneous layers on a talking head, unless it's a designed hero moment.
 
 ## Workflow
 1. **List the events** from the edit plan (`*.plan.json` from reel-director, the graphics JSON, transition times). Each event has a time and a type.
