@@ -1,0 +1,169 @@
+{
+ "_about": "Export profiles. 'verified' = from the platform's own help page in Nov 2026 research; other values are third-party consensus and may change. Re-check platform help pages when something seems off. Platforms re-encode everything; upload high bitrate, constant frame rate, H.264 High + AAC 48 kHz.",
+ "profiles": {
+  "reels": {
+   "resolution": [
+    1080,
+    1920
+   ],
+   "fps": 30,
+   "fps_ok": [
+    24,
+    25,
+    30,
+    60
+   ],
+   "max_duration": 180,
+   "min_mbps": 8,
+   "target_mbps": 12,
+   "lufs": -14,
+   "safe": {
+    "top": 0.11,
+    "bottom": 0.35,
+    "side": 0.08
+   },
+   "notes": "Instagram Help: 9:16 to 1.91:1, >=30 fps, >=720p (verified). Bottom ~310-670 px holds caption/audio/CTA UI; keep text above y=1250. Reels >3 min not recommended to new audiences (third-party).",
+   "sources": [
+    "https://help.instagram.com/1038071743007909"
+   ]
+  },
+  "tiktok": {
+   "resolution": [
+    1080,
+    1920
+   ],
+   "fps": 30,
+   "fps_ok": [
+    24,
+    25,
+    30,
+    60
+   ],
+   "max_duration": 600,
+   "min_mbps": 6,
+   "target_mbps": 10,
+   "lufs": -14,
+   "safe": {
+    "top": 0.1,
+    "bottom": 0.25,
+    "side": 0.11
+   },
+   "notes": "Third-party consensus: H.264/AAC MP4, 30 fps (60 for action). Right-side icon column ~120 px: keep text off the right 11%. Ads add a ~370-484 px bottom dead zone.",
+   "sources": [
+    "https://www.heyorca.com/blog/tiktok-media-specs-best-practices-2026",
+    "https://reap.video/blog/short-form-video-safe-zones"
+   ]
+  },
+  "shorts": {
+   "resolution": [
+    1080,
+    1920
+   ],
+   "fps": 30,
+   "fps_ok": [
+    24,
+    25,
+    30,
+    48,
+    50,
+    60
+   ],
+   "max_duration": 180,
+   "min_mbps": 8,
+   "target_mbps": 12,
+   "lufs": -14,
+   "safe": {
+    "top": 0.1,
+    "bottom": 0.25,
+    "side": 0.08
+   },
+   "notes": "Vertical/square up to 180 s are Shorts since 15 Oct 2024; YouTube recommends H.264/AAC MP4, keep recorded frame rate, 1080p 8 Mb/s (SDR 24-30 fps) (verified on support.google.com/youtube/answer/1722171).",
+   "sources": [
+    "https://support.google.com/youtube/answer/1722171"
+   ]
+  },
+  "youtube_landscape": {
+   "resolution": [
+    1920,
+    1080
+   ],
+   "fps": 30,
+   "fps_ok": [
+    24,
+    25,
+    30,
+    50,
+    60
+   ],
+   "max_duration": 43200,
+   "min_mbps": 8,
+   "target_mbps": 12,
+   "lufs": -14,
+   "safe": {
+    "top": 0.05,
+    "bottom": 0.1,
+    "side": 0.05
+   },
+   "notes": "Landscape long-form. Keep the source frame rate.",
+   "sources": [
+    "https://support.google.com/youtube/answer/1722171"
+   ]
+  },
+  "universal_vertical": {
+   "resolution": [
+    1080,
+    1920
+   ],
+   "fps": 30,
+   "fps_ok": [
+    24,
+    25,
+    30
+   ],
+   "max_duration": 90,
+   "min_mbps": 8,
+   "target_mbps": 12,
+   "lufs": -14,
+   "safe": {
+    "top": 0.14,
+    "bottom": 0.35,
+    "side": 0.11
+   },
+   "notes": "One file for Reels+TikTok+Shorts: central ~900x1400 box; text above y=1250 and off the right 11%."
+  }
+ },
+ "ffmpeg_args": [
+  "-c:v",
+  "libx264",
+  "-profile:v",
+  "high",
+  "-pix_fmt",
+  "yuv420p",
+  "-preset",
+  "slow",
+  "-crf",
+  "16",
+  "-maxrate",
+  "{target_mbps}M",
+  "-bufsize",
+  "{buf}M",
+  "-g",
+  "{gop}",
+  "-r",
+  "{fps}",
+  "-c:a",
+  "aac",
+  "-b:a",
+  "192k",
+  "-ar",
+  "48000",
+  "-movflags",
+  "+faststart",
+  "-color_primaries",
+  "bt709",
+  "-color_trc",
+  "bt709",
+  "-colorspace",
+  "bt709"
+ ]
+}

@@ -1,0 +1,831 @@
+{
+ "_about": "Color grading presets: starting points adapted per shot by color.py measurements. Tints are [Cb,Cr] vectors on the Rec.709 vectorscope (skin line 123\u00b0, orange 138\u00b0, teal 283\u00b0, foliage ~205-210\u00b0). hue_sat = [angle, width, keep-factor].",
+ "presets": {
+  "luxury_lifestyle": {
+   "emotion": "sophistication, desire, calm confidence",
+   "use": "luxury brands, hotels, villas, jewelry, premium fashion, Aura Miami",
+   "contrast_approach": "rich but controlled (1.12) with a soft shoulder; blacks deep but detailed",
+   "exposure_approach": "mid-grey slightly below neutral (0.40); faces 0.55",
+   "white_balance": "neutral-to-slightly-warm; remove green casts fully",
+   "highlight_treatment": "soft roll-off from 0.80, faintly warm",
+   "shadow_treatment": "neutral to faintly cool, desaturated by 35%",
+   "saturation": "restrained 0.85, greens -28%",
+   "palette": "neutral blacks/whites, warm skin, one accent colour from the product",
+   "skin_tone_treatment": "protected 80%, natural warmth, never orange",
+   "optional_effects": "subtle halation 0.05, vignette 0.25",
+   "footage_requirements": "well-exposed footage; works poorly on noisy dark phone video (noise in lifted shadows)",
+   "do_not_use_when": "energetic sales hype, comedy, kids' content, footage that's already underexposed and noisy",
+   "correct": {
+    "mid_y": 0.4,
+    "skin_y": 0.55,
+    "wb_strength": 0.8
+   },
+   "look": {
+    "contrast": 1.12,
+    "rolloff_knee": 0.8,
+    "saturation": 0.85,
+    "sat_shadow_cut": 0.35,
+    "sat_highlight_cut": 0.2,
+    "shadow_tint": [
+     0.0069,
+     -0.004
+    ],
+    "highlight_tint": [
+     -0.0087,
+     0.005
+    ],
+    "hue_sat": [
+     [
+      205,
+      35,
+      0.72
+     ]
+    ],
+    "skin_protect": 0.8,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "halation": 0.05,
+    "vignette": 0.25
+   }
+  },
+  "fashion": {
+   "emotion": "editorial, cool confidence",
+   "use": "lookbooks, outfit reels, streetwear and fashion drops",
+   "contrast_approach": "firm (1.10) with clean whites",
+   "exposure_approach": "exposed for the garment; skin 0.56",
+   "white_balance": "neutral; garment colours must be TRUE",
+   "highlight_treatment": "clean, unclipped whites (knee 0.84)",
+   "shadow_treatment": "neutral-cool, slight teal",
+   "saturation": "0.90 overall; garment hues kept; greens -28%",
+   "palette": "neutral with cool shadows; product colour leads",
+   "skin_tone_treatment": "protected 85%, matte not glossy",
+   "optional_effects": "light grain 0.15",
+   "footage_requirements": "consistent lighting across looks; a white/grey card helps",
+   "do_not_use_when": "when garment colour accuracy matters more than mood: use clean_commercial instead",
+   "correct": {
+    "mid_y": 0.44,
+    "skin_y": 0.56,
+    "wb_strength": 0.85
+   },
+   "look": {
+    "contrast": 1.1,
+    "rolloff_knee": 0.84,
+    "saturation": 0.9,
+    "sat_shadow_cut": 0.25,
+    "shadow_tint": [
+     0.0022,
+     -0.0097
+    ],
+    "hue_sat": [
+     [
+      205,
+      35,
+      0.72
+     ]
+    ],
+    "skin_protect": 0.85,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "grain": 0.15
+   }
+  },
+  "cinematic_storytelling": {
+   "emotion": "immersion, gravity, narrative",
+   "use": "short films, story reels, founder stories",
+   "contrast_approach": "1.10 film-like with gentle toe and shoulder",
+   "exposure_approach": "slightly low-key (0.40)",
+   "white_balance": "motivated by the scene; partial correction (0.6)",
+   "highlight_treatment": "roll-off 0.78, warm",
+   "shadow_treatment": "cool, desaturated 30%",
+   "saturation": "0.90, film-like luminance-dependent desaturation",
+   "palette": "subtle teal/orange separation",
+   "skin_tone_treatment": "protected 75%",
+   "optional_effects": "halation 0.08, grain 0.2, vignette 0.2",
+   "footage_requirements": "any; best with real lighting contrast",
+   "do_not_use_when": "bright corporate explainers, product spec content",
+   "correct": {
+    "mid_y": 0.4,
+    "skin_y": 0.54,
+    "wb_strength": 0.6
+   },
+   "look": {
+    "contrast": 1.1,
+    "rolloff_knee": 0.78,
+    "saturation": 0.9,
+    "sat_shadow_cut": 0.3,
+    "sat_highlight_cut": 0.25,
+    "shadow_tint": [
+     0.0027,
+     -0.0117
+    ],
+    "highlight_tint": [
+     -0.0074,
+     0.0067
+    ],
+    "pivot": 0.42,
+    "skin_protect": 0.75,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "halation": 0.08,
+    "grain": 0.2,
+    "vignette": 0.2
+   }
+  },
+  "personal_brand": {
+   "emotion": "trustworthy, approachable, credible",
+   "use": "talking heads, founder content, coaching, personal brand reels",
+   "contrast_approach": "natural (1.05)",
+   "exposure_approach": "faces first: skin 0.56-0.60",
+   "white_balance": "full neutral correction (0.85)",
+   "highlight_treatment": "clean, knee 0.86",
+   "shadow_treatment": "neutral, clean blacks",
+   "saturation": "0.98 natural",
+   "palette": "natural; the person and their wardrobe lead",
+   "skin_tone_treatment": "protected 85%, healthy, not orange",
+   "optional_effects": "none (vignette 0.1 at most)",
+   "footage_requirements": "any phone or camera footage, including mixed light",
+   "do_not_use_when": "when the brand identity calls for a stylized look",
+   "correct": {
+    "mid_y": 0.45,
+    "skin_y": 0.58,
+    "wb_strength": 0.85
+   },
+   "look": {
+    "contrast": 1.05,
+    "rolloff_knee": 0.86,
+    "saturation": 0.98,
+    "highlight_tint": [
+     -0.0035,
+     0.002
+    ],
+    "skin_protect": 0.85,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "vignette": 0.1
+   }
+  },
+  "motivational": {
+   "emotion": "drive, determination, uplift",
+   "use": "motivational talking heads, gym, hustle, transformation",
+   "contrast_approach": "punchy (1.15)",
+   "exposure_approach": "contrasty mid 0.42; faces 0.56",
+   "white_balance": "neutral; slight warmth in highlights",
+   "highlight_treatment": "strong but unclipped (knee 0.82)",
+   "shadow_treatment": "cool, firm",
+   "saturation": "1.00 with greens -15%",
+   "palette": "subtle teal/orange, energy without cartoon",
+   "skin_tone_treatment": "protected 80%",
+   "optional_effects": "vignette 0.2, halation 0.05",
+   "footage_requirements": "decent dynamic range; avoid on flat noisy footage (contrast amplifies noise)",
+   "do_not_use_when": "vulnerable or sad beats in the same video (switch preset per section)",
+   "correct": {
+    "mid_y": 0.42,
+    "skin_y": 0.56,
+    "wb_strength": 0.75
+   },
+   "look": {
+    "contrast": 1.15,
+    "rolloff_knee": 0.82,
+    "saturation": 1.0,
+    "sat_shadow_cut": 0.2,
+    "shadow_tint": [
+     0.0027,
+     -0.0117
+    ],
+    "highlight_tint": [
+     -0.0059,
+     0.0054
+    ],
+    "hue_sat": [
+     [
+      205,
+      35,
+      0.85
+     ]
+    ],
+    "skin_protect": 0.8,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "vignette": 0.2,
+    "halation": 0.05
+   }
+  },
+  "documentary": {
+   "emotion": "honesty, realism",
+   "use": "interviews, behind-the-scenes, real stories",
+   "contrast_approach": "natural (1.03)",
+   "exposure_approach": "true to the scene; faces 0.55",
+   "white_balance": "neutral correction 0.8; keep the real light colour",
+   "highlight_treatment": "natural, knee 0.88",
+   "shadow_treatment": "natural",
+   "saturation": "0.95",
+   "palette": "neutral, believable",
+   "skin_tone_treatment": "protected 90%, accurate",
+   "optional_effects": "none",
+   "footage_requirements": "any; prioritises matching over style",
+   "do_not_use_when": "stylized brand campaigns",
+   "correct": {
+    "mid_y": 0.44,
+    "skin_y": 0.55,
+    "wb_strength": 0.8
+   },
+   "look": {
+    "contrast": 1.03,
+    "rolloff_knee": 0.88,
+    "saturation": 0.95,
+    "skin_protect": 0.9,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {}
+  },
+  "travel": {
+   "emotion": "wonder, freedom, warmth",
+   "use": "travel reels, destinations, hotels, nature",
+   "contrast_approach": "1.08",
+   "exposure_approach": "bright-ish mid 0.46",
+   "white_balance": "warm-leaning (golden hour kept)",
+   "highlight_treatment": "warm, soft roll-off 0.82",
+   "shadow_treatment": "clean, slightly cool for depth",
+   "saturation": "1.08 with skies/water rich; greens -10%",
+   "palette": "warm light, blue water and sky",
+   "skin_tone_treatment": "protected 80%",
+   "optional_effects": "bloom 0.06",
+   "footage_requirements": "daylight footage; check skies aren't clipped",
+   "do_not_use_when": "night/urban (use nightlife); interiors with mixed light",
+   "correct": {
+    "mid_y": 0.46,
+    "skin_y": 0.57,
+    "wb_strength": 0.55
+   },
+   "look": {
+    "contrast": 1.08,
+    "rolloff_knee": 0.82,
+    "saturation": 1.08,
+    "shadow_tint": [
+     0.0052,
+     -0.003
+    ],
+    "highlight_tint": [
+     -0.0104,
+     0.006
+    ],
+    "hue_sat": [
+     [
+      205,
+      35,
+      0.9
+     ]
+    ],
+    "pivot": 0.42,
+    "skin_protect": 0.75,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "bloom": 0.06
+   }
+  },
+  "nightlife": {
+   "emotion": "energy, allure, mystery",
+   "use": "clubs, city at night, events, nightlife brands",
+   "contrast_approach": "1.15 with deep but detailed blacks",
+   "exposure_approach": "low-key mid 0.33; faces 0.50",
+   "white_balance": "keep the practical neon colours; correction 0.4",
+   "highlight_treatment": "bloom on practicals, knee 0.78",
+   "shadow_treatment": "cool/teal, desaturated slightly",
+   "saturation": "1.0 overall, neons kept, skin protected",
+   "palette": "teal shadows + magenta/neon accents",
+   "skin_tone_treatment": "protected 85% (mixed light is the #1 risk)",
+   "optional_effects": "bloom 0.15, halation 0.12, grain 0.2",
+   "footage_requirements": "clean night footage; phone night mode is OK",
+   "do_not_use_when": "daylight footage; when faces are already noisy (bloom exaggerates noise)",
+   "correct": {
+    "mid_y": 0.33,
+    "skin_y": 0.5,
+    "wb_strength": 0.4
+   },
+   "look": {
+    "contrast": 1.15,
+    "rolloff_knee": 0.78,
+    "saturation": 1.0,
+    "sat_shadow_cut": 0.3,
+    "shadow_tint": [
+     0.0036,
+     -0.0156
+    ],
+    "mid_tint": [
+     0.0026,
+     0.0031
+    ],
+    "skin_protect": 0.85,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "bloom": 0.15,
+    "halation": 0.12,
+    "grain": 0.2
+   }
+  },
+  "automotive": {
+   "emotion": "power, precision, desire",
+   "use": "car content, motion, machinery",
+   "contrast_approach": "1.15 with specular highlights controlled",
+   "exposure_approach": "mid 0.40",
+   "white_balance": "neutral-cool",
+   "highlight_treatment": "firm roll-off 0.80 to save paint speculars",
+   "shadow_treatment": "cool, deep",
+   "saturation": "0.95; the paint colour is the hero",
+   "palette": "cool steel with one hero colour",
+   "skin_tone_treatment": "protected 75%",
+   "optional_effects": "vignette 0.25, halation 0.06",
+   "footage_requirements": "good exposure on paint; avoid clipping reflections",
+   "do_not_use_when": "warm lifestyle or food",
+   "correct": {
+    "mid_y": 0.4,
+    "skin_y": 0.55,
+    "wb_strength": 0.8
+   },
+   "look": {
+    "contrast": 1.15,
+    "rolloff_knee": 0.8,
+    "saturation": 0.95,
+    "sat_shadow_cut": 0.3,
+    "shadow_tint": [
+     0.0104,
+     -0.006
+    ],
+    "hue_sat": [
+     [
+      205,
+      35,
+      0.72
+     ]
+    ],
+    "pivot": 0.42,
+    "skin_protect": 0.75,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "vignette": 0.25,
+    "halation": 0.06
+   }
+  },
+  "architecture": {
+   "emotion": "calm, order, space",
+   "use": "real estate, interiors, architecture, hotels",
+   "contrast_approach": "1.05 clean",
+   "exposure_approach": "bright mid 0.48; windows not clipped",
+   "white_balance": "neutral; fix mixed tungsten and daylight",
+   "highlight_treatment": "soft, knee 0.84",
+   "shadow_treatment": "clean, lifted slightly for detail",
+   "saturation": "0.92; greens -20%",
+   "palette": "neutral whites, natural materials",
+   "skin_tone_treatment": "protected 80%",
+   "optional_effects": "none",
+   "footage_requirements": "straight verticals (fix in the edit); bracketing helps for windows",
+   "do_not_use_when": "moody brand stories (use dark_cinematic)",
+   "correct": {
+    "mid_y": 0.48,
+    "skin_y": 0.57,
+    "wb_strength": 0.9
+   },
+   "look": {
+    "contrast": 1.05,
+    "rolloff_knee": 0.84,
+    "saturation": 0.92,
+    "hue_sat": [
+     [
+      205,
+      35,
+      0.8
+     ]
+    ],
+    "pivot": 0.42,
+    "skin_protect": 0.75,
+    "skin_sat": 1.0
+   },
+   "finish": {}
+  },
+  "product_commercial": {
+   "emotion": "clarity, appetite, trust",
+   "use": "product ads, e-commerce, unboxings",
+   "contrast_approach": "1.07",
+   "exposure_approach": "bright 0.47",
+   "white_balance": "fully neutral (0.9): the product's colour must be exact",
+   "highlight_treatment": "clean whites, knee 0.88",
+   "shadow_treatment": "clean, detailed",
+   "saturation": "1.03, colour-accurate",
+   "palette": "product-true",
+   "skin_tone_treatment": "protected 85%",
+   "optional_effects": "none",
+   "footage_requirements": "even light; a white reference in frame helps",
+   "do_not_use_when": "when mood matters more than accuracy",
+   "correct": {
+    "mid_y": 0.47,
+    "skin_y": 0.58,
+    "wb_strength": 0.9
+   },
+   "look": {
+    "contrast": 1.07,
+    "rolloff_knee": 0.88,
+    "saturation": 1.03,
+    "skin_protect": 0.85,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {}
+  },
+  "emotional_storytelling": {
+   "emotion": "tenderness, reflection, vulnerability",
+   "use": "personal stories, confessions, memories",
+   "contrast_approach": "soft (0.98)",
+   "exposure_approach": "gentle, slightly low mid 0.41",
+   "white_balance": "slightly warm, natural",
+   "highlight_treatment": "soft, warm (knee 0.78)",
+   "shadow_treatment": "lifted a touch (fade 0.02), not crushed",
+   "saturation": "0.88",
+   "palette": "warm, muted",
+   "skin_tone_treatment": "protected 85%, soft",
+   "optional_effects": "halation 0.06, grain 0.15",
+   "footage_requirements": "any; keep noise in check",
+   "do_not_use_when": "hype, sales, fast-paced edits",
+   "correct": {
+    "mid_y": 0.41,
+    "skin_y": 0.54,
+    "wb_strength": 0.6
+   },
+   "look": {
+    "contrast": 0.98,
+    "rolloff_knee": 0.78,
+    "fade": 0.02,
+    "saturation": 0.88,
+    "highlight_tint": [
+     -0.0069,
+     0.004
+    ],
+    "skin_protect": 0.85,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "halation": 0.06,
+    "grain": 0.15
+   }
+  },
+  "dark_cinematic": {
+   "emotion": "drama, gravity, mystery",
+   "use": "dramatic stories, luxury nights, intense brand films",
+   "contrast_approach": "1.18 deep, but with shadow detail kept (crush < 3%)",
+   "exposure_approach": "low-key mid 0.33; faces 0.50",
+   "white_balance": "neutral-cool",
+   "highlight_treatment": "restrained, knee 0.76",
+   "shadow_treatment": "cool and desaturated (\u221240%)",
+   "saturation": "0.85",
+   "palette": "near-monochrome with warm skin",
+   "skin_tone_treatment": "protected 85%: skin is the warmest thing in frame",
+   "optional_effects": "vignette 0.35, halation 0.06, grain 0.2",
+   "footage_requirements": "well-exposed or slightly bright footage (it darkens); a dark noisy source gets muddy",
+   "do_not_use_when": "daytime cheerful content, education; underexposed phone footage",
+   "correct": {
+    "mid_y": 0.33,
+    "skin_y": 0.5,
+    "wb_strength": 0.75
+   },
+   "look": {
+    "contrast": 1.18,
+    "rolloff_knee": 0.76,
+    "saturation": 0.85,
+    "sat_shadow_cut": 0.4,
+    "sat_highlight_cut": 0.2,
+    "shadow_tint": [
+     0.0104,
+     -0.006
+    ],
+    "skin_protect": 0.85,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "vignette": 0.35,
+    "halation": 0.06,
+    "grain": 0.2
+   }
+  },
+  "warm_cinematic": {
+   "emotion": "warmth, nostalgia, comfort",
+   "use": "lifestyle, golden hour, summer, warm interiors",
+   "contrast_approach": "1.08",
+   "exposure_approach": "mid 0.44",
+   "white_balance": "warm-leaning (correction 0.5 keeps golden light)",
+   "highlight_treatment": "golden, soft (knee 0.80)",
+   "shadow_treatment": "neutral-warm (not teal)",
+   "saturation": "0.95",
+   "palette": "amber highlights, honey mids",
+   "skin_tone_treatment": "protected 80% (avoid orange skin)",
+   "optional_effects": "halation 0.08, grain 0.12",
+   "footage_requirements": "sunlit or tungsten-lit footage",
+   "do_not_use_when": "cold urban/tech content; skin already orange",
+   "correct": {
+    "mid_y": 0.44,
+    "skin_y": 0.56,
+    "wb_strength": 0.5
+   },
+   "look": {
+    "contrast": 1.08,
+    "rolloff_knee": 0.8,
+    "saturation": 0.95,
+    "highlight_tint": [
+     -0.0139,
+     0.008
+    ],
+    "mid_tint": [
+     -0.0052,
+     0.003
+    ],
+    "pivot": 0.42,
+    "skin_protect": 0.75,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "halation": 0.08,
+    "grain": 0.12
+   }
+  },
+  "cool_cinematic": {
+   "emotion": "modern, tension, mystery",
+   "use": "urban, tech, night, thrillers",
+   "contrast_approach": "1.12",
+   "exposure_approach": "mid 0.40",
+   "white_balance": "neutral-cool",
+   "highlight_treatment": "neutral, knee 0.80",
+   "shadow_treatment": "cool blue-teal",
+   "saturation": "0.90; skin kept natural",
+   "palette": "steel blue, teal",
+   "skin_tone_treatment": "protected 85% (skin neutral-warm against cool)",
+   "optional_effects": "vignette 0.2",
+   "footage_requirements": "any; great for dim interiors",
+   "do_not_use_when": "warm lifestyle, food",
+   "correct": {
+    "mid_y": 0.4,
+    "skin_y": 0.55,
+    "wb_strength": 0.8
+   },
+   "look": {
+    "contrast": 1.12,
+    "rolloff_knee": 0.8,
+    "saturation": 0.9,
+    "shadow_tint": [
+     0.0139,
+     -0.008
+    ],
+    "mid_tint": [
+     0.0043,
+     -0.0025
+    ],
+    "skin_protect": 0.85,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "vignette": 0.2
+   }
+  },
+  "teal_orange": {
+   "emotion": "blockbuster energy, separation",
+   "use": "cinematic promos, action, travel",
+   "contrast_approach": "1.12",
+   "exposure_approach": "mid 0.42",
+   "white_balance": "neutral first, then split",
+   "highlight_treatment": "orange-leaning, knee 0.80",
+   "shadow_treatment": "teal-leaning",
+   "saturation": "0.95",
+   "palette": "complementary teal/orange around skin",
+   "skin_tone_treatment": "protected 80%: skin must not turn orange",
+   "optional_effects": "vignette 0.15",
+   "footage_requirements": "people against backgrounds; skin in frame",
+   "do_not_use_when": "deeper skin tones need lower intensity (0.6): the orange push oversaturates (Pixflow)",
+   "correct": {
+    "mid_y": 0.42,
+    "skin_y": 0.56,
+    "wb_strength": 0.8
+   },
+   "look": {
+    "contrast": 1.12,
+    "rolloff_knee": 0.8,
+    "saturation": 0.95,
+    "shadow_tint": [
+     0.0045,
+     -0.0195
+    ],
+    "highlight_tint": [
+     -0.0089,
+     0.008
+    ],
+    "skin_protect": 0.8,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "vignette": 0.15
+   }
+  },
+  "film_emulation": {
+   "emotion": "analog authenticity, timelessness",
+   "use": "story pieces, fashion, music, nostalgia",
+   "contrast_approach": "1.10 with print-film toe/shoulder",
+   "exposure_approach": "mid 0.42",
+   "white_balance": "slightly warm print balance",
+   "highlight_treatment": "compressed shoulder 0.76, warm, halation",
+   "shadow_treatment": "slight fade 0.03, green-teal shadows",
+   "saturation": "0.92 with luminance-dependent desaturation (film concentrates colour in the mids)",
+   "palette": "print-film: teal-green shadows, warm highlights",
+   "skin_tone_treatment": "protected 75%",
+   "optional_effects": "halation 0.18, grain 0.4, vignette 0.15",
+   "footage_requirements": "any; it masks phone sharpness",
+   "do_not_use_when": "clean product/e-commerce work",
+   "correct": {
+    "mid_y": 0.42,
+    "skin_y": 0.55,
+    "wb_strength": 0.7
+   },
+   "look": {
+    "contrast": 1.1,
+    "rolloff_knee": 0.76,
+    "fade": 0.03,
+    "saturation": 0.92,
+    "sat_shadow_cut": 0.4,
+    "sat_highlight_cut": 0.35,
+    "shadow_tint": [
+     -0.0091,
+     -0.0042
+    ],
+    "highlight_tint": [
+     -0.0087,
+     0.005
+    ],
+    "pivot": 0.42,
+    "skin_protect": 0.75,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "halation": 0.18,
+    "grain": 0.4,
+    "vignette": 0.15
+   }
+  },
+  "vintage": {
+   "emotion": "nostalgia, memory",
+   "use": "throwbacks, family, retro brands",
+   "contrast_approach": "soft (0.92)",
+   "exposure_approach": "mid 0.45",
+   "white_balance": "warm",
+   "highlight_treatment": "warm and dimmed (highlight_dim 0.04)",
+   "shadow_treatment": "faded (0.07), warm-magenta",
+   "saturation": "0.78",
+   "palette": "muted warm, faded blacks",
+   "skin_tone_treatment": "protected 70%",
+   "optional_effects": "grain 0.5, halation 0.1, vignette 0.25",
+   "footage_requirements": "any",
+   "do_not_use_when": "premium/modern brand identity, product accuracy",
+   "correct": {
+    "mid_y": 0.45,
+    "skin_y": 0.56,
+    "wb_strength": 0.5
+   },
+   "look": {
+    "contrast": 0.92,
+    "rolloff_knee": 0.78,
+    "fade": 0.07,
+    "highlight_dim": 0.04,
+    "saturation": 0.78,
+    "shadow_tint": [
+     0.0051,
+     0.0061
+    ],
+    "highlight_tint": [
+     -0.0121,
+     0.007
+    ],
+    "skin_protect": 0.7,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "grain": 0.5,
+    "halation": 0.1,
+    "vignette": 0.25
+   }
+  },
+  "clean_modern": {
+   "emotion": "clarity, freshness, competence",
+   "use": "tech, SaaS, education, corporate",
+   "contrast_approach": "1.05",
+   "exposure_approach": "bright 0.47",
+   "white_balance": "fully neutral",
+   "highlight_treatment": "clean, knee 0.88",
+   "shadow_treatment": "clean",
+   "saturation": "1.0",
+   "palette": "neutral; the brand colours lead",
+   "skin_tone_treatment": "protected 85%",
+   "optional_effects": "none",
+   "footage_requirements": "any",
+   "do_not_use_when": "moody storytelling",
+   "correct": {
+    "mid_y": 0.47,
+    "skin_y": 0.58,
+    "wb_strength": 0.9
+   },
+   "look": {
+    "contrast": 1.05,
+    "rolloff_knee": 0.88,
+    "saturation": 1.0,
+    "skin_protect": 0.85,
+    "pivot": 0.42,
+    "skin_sat": 1.0
+   },
+   "finish": {}
+  },
+  "social_vibrant": {
+   "emotion": "excitement, attention",
+   "use": "fast viral edits, hype, kids/creators, food",
+   "contrast_approach": "1.15",
+   "exposure_approach": "bright 0.46",
+   "white_balance": "neutral",
+   "highlight_treatment": "clean, knee 0.85",
+   "shadow_treatment": "firm",
+   "saturation": "1.12 with a p95 guard (QC flags above 0.30)",
+   "palette": "vivid but controlled",
+   "skin_tone_treatment": "protected 85% (skin goes orange first)",
+   "optional_effects": "vignette 0.1",
+   "footage_requirements": "well-lit footage",
+   "do_not_use_when": "luxury, grief, documentary",
+   "correct": {
+    "mid_y": 0.46,
+    "skin_y": 0.58,
+    "wb_strength": 0.85
+   },
+   "look": {
+    "contrast": 1.15,
+    "rolloff_knee": 0.85,
+    "saturation": 1.12,
+    "skin_protect": 0.85,
+    "skin_sat": 0.95,
+    "pivot": 0.42
+   },
+   "finish": {
+    "vignette": 0.1
+   }
+  },
+  "dreamy_ethereal": {
+   "emotion": "softness, romance, wonder",
+   "use": "weddings, beauty, romance, dreamy fashion",
+   "contrast_approach": "soft (0.90)",
+   "exposure_approach": "bright 0.50",
+   "white_balance": "slightly warm-pink",
+   "highlight_treatment": "glowing (bloom), knee 0.76",
+   "shadow_treatment": "lifted (fade 0.04)",
+   "saturation": "0.85 pastel",
+   "palette": "pastel pinks, creams, soft blues",
+   "skin_tone_treatment": "protected 80%",
+   "optional_effects": "bloom 0.22, halation 0.08",
+   "footage_requirements": "backlit, soft-light footage",
+   "do_not_use_when": "hard-hitting, energetic or serious content",
+   "correct": {
+    "mid_y": 0.5,
+    "skin_y": 0.6,
+    "wb_strength": 0.6
+   },
+   "look": {
+    "contrast": 0.9,
+    "rolloff_knee": 0.76,
+    "fade": 0.04,
+    "saturation": 0.85,
+    "highlight_tint": [
+     0.0073,
+     0.0034
+    ],
+    "shadow_tint": [
+     0.0035,
+     -0.002
+    ],
+    "pivot": 0.42,
+    "skin_protect": 0.75,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "bloom": 0.22,
+    "halation": 0.08
+   }
+  }
+ }
+}
