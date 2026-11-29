@@ -64,7 +64,12 @@ def build(gfx_path, plan_path, W, H, dur, out):
     land = back_out_first_unity(CARD_BACK, CARD_IN)
     for i, c in enumerate(gfx.get("cards", [])):
         p = Path(c["img"]); p = p if p.is_absolute() else base / p
-        rgb = _crop_product(p, c.get("crop_bottom"))
+        if c.get("crop"):  # fractional crop [x0,y0,x1,y1] of a styled product shot (keep its own background)
+            im_ = cv2.cvtColor(cv2.imread(str(p)), cv2.COLOR_BGR2RGB); hh_, ww_ = im_.shape[:2]
+            x0, y0, x1, y1 = c["crop"]; rgb = im_[int(y0 * hh_):int(y1 * hh_), int(x0 * ww_):int(x1 * ww_)]
+            if rgb.shape[1] > 900: rgb = cv2.resize(rgb, (900, int(900 * rgb.shape[0] / rgb.shape[1])), interpolation=cv2.INTER_AREA)
+        else:
+            rgb = _crop_product(p, c.get("crop_bottom"))
         # embed as a JPEG data URI: the render file server 404s on some asset paths and then waits forever
         import base64
         ok_, buf = cv2.imencode(".jpg", cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 90])
@@ -78,7 +83,7 @@ def build(gfx_path, plan_path, W, H, dur, out):
         els.append(f'<div class="card" id="c{i}" style="left:{x:.0f}px;top:{y:.0f}px;width:{w:.0f}px;height:{h:.0f}px;'
                    f'background-image:url({uri})">{stamp}</div>')  # CSS background, not <img>: <img> stalls the render
         tl.append(f'tl.fromTo("#c{i}",{{opacity:0,scale:0.2,y:70,rotation:{rot-12}}},{{opacity:1,scale:1,y:0,rotation:{rot},duration:{CARD_IN},ease:"{CARD_EASE}"}},{t0:.3f});')
-        tl.append(f'tl.to("#c{i}",{{y:-8,duration:{max(0.1, t1 - t0 - CARD_IN):.2f},ease:"sine.inOut"}},{t0 + CARD_IN:.3f});')
+        # landed = dead still (a floating/drifting hold is a "generated" tell, HyperFrames motion.md)
         tl.append(f'tl.to("#c{i}",{{opacity:0,scale:0.7,y:-30,duration:{CARD_OUT},ease:"power2.in"}},{t1:.3f});')
         sync.append(dict(t=round(t0 + land, 3), event="card_land", id=i))
         sync.append(dict(t=round(t0 + CARD_IN * 0.18, 3), event="card_fly", id=i))
