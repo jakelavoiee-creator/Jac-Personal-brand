@@ -850,6 +850,7 @@ def render(a, flash_only=False):
             t = src_to_out(t_src, segs)
             if t is None: continue
             events += [(t - 0.06, "whoosh", -17), (t, "pop", -9)] if kind == "in" else [(t, "swoosh", -20)]
+    if a.no_sfx: events = []
     kit = synth_kit(sr)
     vac = None
     if F is not None and a.vacuum:
@@ -1000,6 +1001,7 @@ def main():
         x.add_argument("--whisper", default="small")
         x.add_argument("--font")
         x.add_argument("--fix", action="append", help='caption correction "heard=>meant", repeatable')
+        x.add_argument("--no-sfx", action="store_true", help="voice only: no whooshes, pops, stamps, shutter or boom")
         x.add_argument("--graphics", help="graphics JSON: product cards, FREE stamps, badges, keyword titles (see Graphics)")
         x.add_argument("--props", help="props JSON (images that pop into the hands on cue; see Props docstring)")
         x.add_argument("--frame", choices=["vertical", "source"], default="vertical",
