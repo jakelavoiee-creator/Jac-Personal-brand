@@ -23,6 +23,7 @@ pitch  : semitones (vary repeats by +-1..3 so they never sound copy-pasted)
 speed  : playback rate (2.0 tightens clicks), applied with pitch
 hishelf: dB cut above 6 kHz (e.g. -6) to keep air/wind off the voice's sibilance
 fade   : seconds of fade-out on the tail (default 0.08)
+layer3 : true = add sub (-7 st, <250 Hz) and air (+7 st, >2 kHz) copies (SHAPE "Amplify": full-band whooshes/impacts)
 pre    : keep only this many seconds before the anchor (isolate one hit in a variations file)
 """
 import argparse, json, subprocess, sys, wave
@@ -32,16 +33,35 @@ import numpy as np
 SR = 48000
 
 
-def load(path, speed=1.0, pitch=0.0, hishelf=0.0):
+def load(path, speed=1.0, pitch=0.0, hishelf=0.0, extra=""):
     rate = speed * (2 ** (pitch / 12))
     af = []
     if abs(rate - 1) > 1e-3:  # resample = pitch+speed together (tape-style), the way editors do it in the NLE
         af.append(f"asetrate={int(SR * rate)},aresample={SR}")
     if hishelf:
         af.append(f"highshelf=f=6000:g={hishelf}")
+    if extra:
+        af.append(extra)
     cmd = ["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(SR)] + (["-af", ",".join(af)] if af else []) + ["-f", "s16le", "-"]
     raw = subprocess.run(cmd, capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+
+
+VOCAL_CHAIN = ("highpass=f=80,"                                            # rumble out first so the denoiser profiles the room, not the HVAC
+               "afftdn=nr=20:nf=-45:tn=1,"                                  # denoise with noise tracking (room tone between words)
+               "agate=threshold=0.025:ratio=4:attack=2:release=120:range=0.1,"   # downward expander: tames room echo between words
+               "lowpass=f=14000,"
+               "equalizer=f=110:t=q:w=1.0:g=3,"                            # warmth (Gavin Herman +4.6 dB @100-110 Hz, toned down)
+               "equalizer=f=3000:t=q:w=1.4:g=1,"                           # light presence for phone speakers
+               "acompressor=threshold=0.1:ratio=1.6:attack=3:release=80:makeup=1.3,"  # gentle 1.6:1 (2:1 lifts room echo in reverberant spaces)
+               "deesser=i=0.6:m=0.6:f=0.5,"                                # firmer de-ess
+               "alimiter=limit=0.708:attack=7:release=100")                # ceiling -3 dB
+
+
+def vocal_chain(path, out):
+    """Gavin Herman's 5-plugin vocal pass, translated to ffmpeg filters."""
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(path), "-af", VOCAL_CHAIN, "-ac", "1", "-ar", str(SR), str(out)], check=True)
+    return out
 
 
 def envelope(x, win=0.005):
@@ -74,7 +94,7 @@ def mix(cfg, voice, dur):
     cache = {}
     log = []
     for c in cfg["cues"]:
-        key = (c["sound"], c.get("speed", 1.0), c.get("pitch", 0.0), c.get("hishelf", 0.0))
+        key = (c["sound"], c.get("speed", 1.0), c.get("pitch", 0.0), c.get("hishelf", 0.0), c.get("_filter", ""))
         if key not in cache:
             p = Path(cfg["sounds"][c["sound"]]); p = p if p.is_absolute() else base / p
             x = load(p, *key[1:]); cache[key] = (x, anchors(x))
@@ -83,6 +103,10 @@ def mix(cfg, voice, dur):
         if c.get("trim"): x = x[:int(c["trim"] * SR)]
         f = int(c.get("fade", 0.08) * SR)
         if 0 < f < len(x): x[-f:] *= np.linspace(1, 0, f)
+        if c.get("layer3"):  # SHAPE 'Amplify': add a sub copy (-7 st, <250 Hz) and an air copy (+7 st, >2 kHz)
+            for dp, filt, dg in ((-7, "lowpass=f=250", -4), (7, "highpass=f=2000", -8)):
+                sub = dict(c); sub.pop("layer3"); sub["pitch"] = c.get("pitch", 0) + dp; sub["gain"] = c.get("gain", -10) + dg
+                sub["_filter"] = filt; cfg["cues"].append(sub)
         g = ref * 10 ** (c.get("gain", -10) / 20) / (an["peak_amp"] + 1e-9)
         a = an[c.get("anchor", "onset")]
         if c.get("pre") is not None:  # keep only `pre` s before the anchor (isolates one hit in a multi-take file)
@@ -114,7 +138,8 @@ def main():
     a = sp.add_parser("analyze"); a.add_argument("files", nargs="+")
     m = sp.add_parser("mix"); m.add_argument("cues"); m.add_argument("--voice", required=True)
     m.add_argument("--video", required=True); m.add_argument("--out", required=True)
-    m.add_argument("--master", type=float, default=-15.0, help="integrated LUFS target (social: -16..-14); pass nothing to keep -15")
+    m.add_argument("--vocal-chain", action="store_true", help="run the 5-step vocal pass (denoise, gate, EQ, 2:1 comp, de-ess, limit) first")
+    m.add_argument("--master", type=float, default=-14.0, help="integrated LUFS target; -14 with -1.5 dBTP is the safest common social target")
     args = ap.parse_args()
     if args.cmd == "analyze":
         for f in args.files:
@@ -122,6 +147,9 @@ def main():
             print(f"{Path(f).name}: len {len(x)/SR:.2f}s onset {an['onset']/SR*1000:.0f}ms peak {an['peak']/SR*1000:.0f}ms end {an['end']/SR*1000:.0f}ms")
         return
     cfg = json.load(open(args.cues)); cfg["_base"] = str(Path(args.cues).parent)
+    if args.vocal_chain:
+        args.voice = str(vocal_chain(args.voice, Path(args.out).with_suffix(".voice.wav")))
+        print("vocal chain applied")
     voice = load(args.voice)
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", args.video],
                                capture_output=True, text=True).stdout)
