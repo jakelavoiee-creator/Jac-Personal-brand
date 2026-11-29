@@ -39,6 +39,15 @@ The videos were watched by Gemini (the YouTube download route is blocked from th
    - Small whoosh under a big whoosh.
    - Clicks on pop-ups and rough cuts; bells on glows; risers then hits on payoffs (08:52–09:55).
 
+5b. **Tim Runia: "The ONLY 3 Sound Effects You Need to Tell Any Story"** (`JOm_EqBoW0M`)
+   - Whooshes (heavy, light, whip, wind), risers (rumble, cymbal, shockwave), impacts (deep, sharp), plus clicks.
+   - Whoosh tail bleeds across the cut.
+   - Impact transient on frame 1 of shot B.
+   - Smash cut: riser, then music cut to silence.
+   - Double riser: rumble under cymbal.
+   - Whoosh into impact.
+   - Clicks to pace montages.
+
 ## Measured (not watched)
 5. **The reference reel ("J'arrête le hockey")** (see `reel-director/references/reference-breakdown.md`)
    - 38–56% of edits carry a hit.
@@ -50,6 +59,6 @@ The videos were watched by Gemini (the YouTube download route is blocked from th
 
 ## Pending (queued; fold in when they arrive)
 - Herman Huang: 3 Secrets (`tzfzkTAQsnE`), needs a retry
-- Tim Runia (`JOm_EqBoW0M`), Gavin Herman (`9jBic4IDfxA`), Joseph's complete guide (`98CzEo5PIZ4`)
+- Gavin Herman (`9jBic4IDfxA`), Joseph's complete guide (`98CzEo5PIZ4`)
 - finzar transitions (`coeikLd0R84`), retention editing (`sLgHqZSe2o0`)
 - Daniel Batal motion titles (`t_PPy3H1Q64`), Kristina animation basics (`rzOkHC5tZyA`)
