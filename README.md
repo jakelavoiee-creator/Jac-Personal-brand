@@ -43,3 +43,20 @@ python3 $S/clips.py extract "https://www.youtube.com/watch?v=uL2ztWv70wE" \
   --start 11:17 --end 12:01 --preview                              # clean clip + captions
 ```
 Options: `--frame original` keeps source framing; `--no-captions` gives the raw cut.
+
+### `reel-director`: edit raw talking-head clips in a studied reference style
+
+Built from a frame-by-frame, sound-by-sound breakdown of a reference reel (`references/reference-breakdown.md`). It turns a raw clip into a reel with:
+- silence jump cuts
+- wide/medium/tight digital punch-ins that track the face
+- 2–3-word captions
+- an SFX hit on framing changes
+- the signature **flash hook**: snap punch-in, then an audio vacuum, then a white body-silhouette strobe with a shutter and boom, then a hard cut back to wide. It triggers automatically when you stretch your arms.
+
+```bash
+pip install faster-whisper librosa "opencv-python-headless<5" mediapipe pillow numpy   # + ffmpeg
+S=.claude/skills/reel-director/scripts
+python3 $S/reel.py stretch raw.mp4                                   # find the arm-stretch moment
+python3 $S/reel.py edit raw.mp4 --out reel.mp4 --title "Aura Miami"  # full edit + flash hook
+python3 $S/reel.py analyze reference.mp4                             # learn from another reel
+```
