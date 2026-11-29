@@ -216,7 +216,7 @@ def build(job, beats_cfg, layer, W, H, D):
             nums = "".join(f'<span class="num" id="{bid}n{k}">{v}</span>' for k, v in enumerate(vals))
             small = b.get("small", ""); label = b.get("label", "")
             cx = b.get("x", None); cx = cx * W if cx is not None else side_x(job, t + 0.3, W, 0.25)
-            gw = W * 0.34
+            gw = W * 0.34; cx = min(max(cx, gw / 2 + 0.05 * W), W - gw / 2 - 0.05 * W)   # keep inside 90% action-safe
             els.append(f'<div class="grp" id="{bid}" style="top:{y - ns * 0.55:.0f}px;left:{cx - gw / 2:.0f}px;width:{gw:.0f}px"><div class="small cs">{small}</div>'
                        f'<div class="numwrap" style="font-size:{ns:.0f}px;height:{ns * 1.0:.0f}px">{nums}</div><div class="small cl">{label}</div></div>')
             tl.append(f'tl.fromTo("#{bid}",{{opacity:0,scale:0.92}},{{opacity:1,scale:1,duration:0.35,ease:"expo.out"}},{t:.3f});')
@@ -232,7 +232,7 @@ def build(job, beats_cfg, layer, W, H, D):
         elif typ == "measure":
             ns = b.get("size", 20 if P else 22) * u; lw = b.get("width", 0.62) * W
             cx = b.get("x", None); cx = cx * W if cx is not None else side_x(job, t + 0.3, W, 0.32)
-            gw = max(lw * 1.1, W * 0.36)
+            gw = max(lw * 1.1, W * 0.36); cx = min(max(cx, gw / 2 + 0.05 * W), W - gw / 2 - 0.05 * W)
             els.append(f'<div class="grp" id="{bid}" style="top:{y - ns * 0.6:.0f}px;left:{cx - gw / 2:.0f}px;width:{gw:.0f}px"><div class="numwrap" style="font-size:{ns:.0f}px;height:{ns:.0f}px">'
                        f'<span class="num" style="opacity:1">{b["value"]}</span></div><div class="mline" style="width:{lw:.0f}px"><i class="l"></i><i class="r"></i></div>'
                        f'<div class="small">{b.get("label", "")}</div></div>')
