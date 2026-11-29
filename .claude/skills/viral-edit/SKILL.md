@@ -48,6 +48,14 @@ Needs: the `reel-director` and `sfx-mastery` skills, HyperFrames (`~/.claude/ski
    - Fix any issue with a single re-render.
 7. **Send the file** and give a 3-line report: what's in it, the timings measured, and one suggested next tweak.
 
+## Captions (optional; add `"captions"` to beats.json)
+`"captions": {"style": "hormozi" | "luxe" | "clean", "emphasis": ["aura", "free"], "y": 0.8}`
+- Numbers and money words highlight automatically. `emphasis` words get the accent.
+- Captions skip moments when a reveal, counter or measure is on screen.
+- The design rules and the reason behind each style: `references/caption-design.md`.
+- Put a `cash*.mp3` in the sfx folder for ka-chings on money cards.
+- This client chose **no captions, keywords only** for the offer reel. Ask before adding captions to his videos.
+
 ## Beat schema (`JOB/beats.json`)
 ```json
 {"grade": "cool", "accent": ["#bfe0ff", "#4a86e8"],

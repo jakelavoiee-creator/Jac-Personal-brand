@@ -148,7 +148,8 @@ def cmd_prep(a):
 def font_face():
     css = []
     for fam, f, wt, st in (("Boska", "boska_400i.ttf", 400, "italic"), ("Satoshi", "satoshi_300.ttf", 300, "normal"),
-                           ("Satoshi", "satoshi_500.ttf", 500, "normal")):
+                           ("Satoshi", "satoshi_500.ttf", 500, "normal"), ("Tanker", "tanker_400.ttf", 400, "normal"),
+                           ("Cabinet", "cabinet-grotesk_900.ttf", 900, "normal")):
         p = FONTS / f
         if p.exists():
             b64 = base64.b64encode(p.read_bytes()).decode()
@@ -181,6 +182,77 @@ def side_x(job, t, W, width_frac):
     left_free, right_free = l, 1 - r
     if max(left_free, right_free) < width_frac * 0.6: return W / 2      # no room: behind is fine
     return (left_free / 2 if left_free > right_free else r + right_free / 2) * W
+
+
+MONEY = re.compile(r"^\$?\d[\d,.]*[%kKmM]?$|^(free|half|percent|dollars?)$", re.I)
+CAPSTYLE = {"hormozi": dict(maxw=3, maxc=16), "luxe": dict(maxw=4, maxc=26), "clean": dict(maxw=3, maxc=19)}
+
+
+def caption_groups(words, cfg, beats):
+    st = cfg.get("style", "hormozi"); lim = CAPSTYLE[st]
+    busy = [(b["at"] - 0.1, b["at"] + b.get("dur", 2.2)) for b in beats if b["type"] in ("reveal", "counter", "measure")]
+    emph = {w.lower() for w in cfg.get("emphasis", [])}
+    groups, cur = [], []
+    for i, w in enumerate(words):
+        cur.append(w); txt = " ".join(x["w"] for x in cur)
+        gap = words[i + 1]["s"] - w["e"] if i + 1 < len(words) else 9
+        if len(cur) >= lim["maxw"] or len(txt) >= lim["maxc"] or w["w"][-1:] in ".?!," or gap >= 0.15:
+            groups.append(cur); cur = []
+    if cur: groups.append(cur)
+    out = []
+    for g in groups:
+        s0, e0 = g[0]["s"], g[-1]["e"]
+        if any(a < e0 and s0 < b for a, b in busy): continue
+        toks = []
+        for x in g:
+            core = re.sub(r"[^\w$%'-]", "", x["w"])
+            low = core.lower()
+            kind = ("money" if (MONEY.match(core) or low in NUMWORDS) else
+                    "emph" if (low in emph or any(e in low.split("-") for e in emph)) else "")
+            toks.append((x["w"].strip(" ,.") if st == "hormozi" else x["w"].strip(), kind))
+        out.append(dict(s=s0, e=e0, toks=toks))
+    for i in range(len(out) - 1):  # hold until the next group if the gap is short (no flicker)
+        if out[i + 1]["s"] - out[i]["e"] < 0.35: out[i]["e"] = out[i + 1]["s"]
+    return out
+
+
+def build_captions(words, cfg, beats, W, H):
+    st = cfg.get("style", "hormozi"); P = H >= W; u = H / 100 if P else H / 100 * 1.3
+    groups = caption_groups(words, cfg, beats); els, tl, sync = [], [], []
+    y = cfg.get("y", 0.60 if P else 0.80) * H
+    for k, g in enumerate(groups):
+        gid = f"cap{k}"; inner = []
+        for t, kind in g["toks"]:
+            t = t.upper() if st == "hormozi" else t
+            cls = {"money": "cm", "emph": "ce"}.get(kind, "")
+            inner.append(f'<span class="cw {cls}">{t}</span>')
+        tilt = (4 if k % 8 == 3 else -4 if k % 8 == 7 else 0) if st == "hormozi" else 0
+        els.append(f'<div class="capg cap-{st}" id="{gid}" style="top:{y:.0f}px"><div class="capi" style="transform:rotate({tilt}deg)">{" ".join(inner)}</div></div>')
+        s0, e0 = g["s"], g["e"]
+        if st == "hormozi":
+            tl.append(f'tl.fromTo("#{gid}",{{opacity:0,scale:0.6}},{{opacity:1,scale:1,duration:0.2,ease:"back.out(2.6)"}},{s0:.3f});')
+        elif st == "luxe":
+            tl.append(f'tl.set("#{gid}",{{opacity:1}},{s0:.3f});')
+            tl.append(f'tl.fromTo("#{gid} .cw",{{opacity:0,filter:"blur(6px)"}},{{opacity:1,filter:"blur(0px)",duration:0.13,stagger:0.067}},{s0:.3f});')
+        else:
+            tl.append(f'tl.fromTo("#{gid}",{{opacity:0,y:8}},{{opacity:1,y:0,duration:0.1,ease:"power2.out"}},{s0:.3f});')
+        tl.append(f'tl.to("#{gid}",{{opacity:0,duration:0.08,ease:"power2.in"}},{max(s0 + 0.1, e0 - 0.08):.3f});')
+        tl.append(f'tl.set("#{gid}",{{opacity:0,visibility:"hidden"}},{e0:.3f});')
+        kinds = {kd for _, kd in g["toks"]}
+        if "money" in kinds: sync.append(dict(t=round(s0, 3), ev="cap_money"))
+        elif "emph" in kinds: sync.append(dict(t=round(s0, 3), ev="cap_emph"))
+    css = f"""
+  .capg{{position:absolute;left:0;width:100%;text-align:center;opacity:0;}} .capi{{display:inline-block;padding:0 4%;}}
+  .cap-hormozi{{font-family:Tanker,Impact,sans-serif;font-size:{5.6 * u:.0f}px;line-height:1.02;color:#fff;letter-spacing:.01em;
+     text-shadow:0 0 {0.9 * u:.0f}px rgba(0,0,0,.95),0 0 {1.8 * u:.0f}px rgba(0,0,0,.7),0 {0.3 * u:.0f}px 0 #000;}}
+  .cap-hormozi .cm{{color:#22E37A;font-size:1.22em;}} .cap-hormozi .ce{{color:#FFE14A;font-size:1.15em;}}
+  .cap-luxe{{font-family:Satoshi,sans-serif;font-weight:300;font-size:{4.4 * u:.0f}px;color:rgba(255,255,255,.95);text-shadow:0 2px 16px rgba(0,0,0,.45);}}
+  .cap-luxe .cm,.cap-luxe .ce{{font-family:Boska,serif;font-style:italic;font-size:1.45em;color:#cfe6ff;}}
+  .cap-clean{{font-family:Satoshi,sans-serif;font-weight:500;font-size:{3.6 * u:.0f}px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6);}}
+  .cap-clean .cm,.cap-clean .ce{{color:#FFE14A;}}
+"""
+    windows = [(max(0, g["s"] - 0.05), g["e"] + 0.15) for g in groups]
+    return els, tl, sync, css, windows
 
 
 def build(job, beats_cfg, layer, W, H, D):
@@ -280,7 +352,12 @@ def build(job, beats_cfg, layer, W, H, D):
             tl.append(f'tl.fromTo("#{bid}r",{{width:0}},{{width:{cw:.0f},duration:0.9,ease:"power2.inOut"}},{t:.3f});')
             tl.append(f'tl.to("#{bid}",{{opacity:0,duration:0.22,ease:"power2.in"}},{out_t:.3f});')
             sync += [dict(t=round(t + 0.45, 3), ev="line_draw"), dict(t=round(out_t, 3), ev="exit")]
-    css = f"""
+    capcss = ""
+    if layer == "front" and beats_cfg.get("captions"):
+        words = json.loads((Path(job) / "words.json").read_text())
+        ce, ct, cs, capcss, _ = build_captions(words, beats_cfg["captions"], beats_cfg["beats"], W, H)
+        els += ce; tl += ct; sync += cs
+    css = capcss + f"""
   {font_face()}
   *{{margin:0;padding:0;box-sizing:border-box;}}
   html,body{{width:{W}px;height:{H}px;overflow:hidden;background:transparent;}}
@@ -325,7 +402,7 @@ def build(job, beats_cfg, layer, W, H, D):
     return html, sync
 
 
-def windows_for(cfg, layer, D, pre=0.15, post=0.5, merge=0.6):
+def windows_for(cfg, layer, D, pre=0.15, post=0.5, merge=0.6, job=None):
     """Time ranges where this layer shows anything; rendering only these is the main speed win."""
     ws = []
     for b in cfg["beats"]:
@@ -333,6 +410,9 @@ def windows_for(cfg, layer, D, pre=0.15, post=0.5, merge=0.6):
         if (layer == "front") != bool(front): continue
         extra = 0.04 * len(b.get("imgs", []))
         ws.append([max(0.0, b["at"] - pre), min(D, b["at"] + b.get("dur", 2.2) + post + extra)])
+    if layer == "front" and cfg.get("captions") and job is not None:
+        words = json.loads((Path(job) / "words.json").read_text())
+        ws += [list(w) for w in build_captions(words, cfg["captions"], cfg["beats"], 1920, 1080)[4]]
     ws.sort(); out = []
     for w in ws:
         if out and w[0] - out[-1][1] < merge: out[-1][1] = max(out[-1][1], w[1])
@@ -366,6 +446,7 @@ SFX_MAP = {  # event -> (sound key, anchor, gain dB, +frames after picture)
     "small_in": ("pop", "peak", -22, 1), "big_rise": ("whoosh", "peak", -16, 0), "tick": ("click", "onset", -20, 1),
     "count_land": ("pop", "peak", -12, 1), "line_draw": ("whoosh", "peak", -18, 0), "key": ("click", "onset", -24, 1),
     "click": ("click", "onset", -12, 1), "card_fly": ("whoosh", "peak", -18, 0),
+    "cap_money": ("cash", "peak", -12, 1), "cap_emph": ("pop", "peak", -16, 1),
 }
 
 
@@ -376,7 +457,7 @@ def cmd_render(a):
     sync_all = []; layers = {}
     for layer in ("back", "front"):
         html, sync = build(job, cfg, layer, W, H, D); sync_all += sync
-        wins = windows_for(cfg, layer, D)
+        wins = windows_for(cfg, layer, D, job=job)
         if wins:
             log(f"{layer}: rendering {len(wins)} window(s), {sum(b - a for a, b in wins):.1f}s of {D:.1f}s")
             layers[layer] = render_layer(job, layer, html, wins)
@@ -405,7 +486,7 @@ def cmd_render(a):
     cues = []; sounds = {}
     sd = Path(a.sfx) if a.sfx else None
     if sd and sd.exists():
-        for k in ("whoosh", "pop", "click", "riser", "impact"):
+        for k in ("whoosh", "pop", "click", "riser", "impact", "cash"):
             fs = sorted(sd.glob(f"{k}*.mp3"))
             if fs: sounds.update({f"{k}{j}": str(f) for j, f in enumerate(fs)})
         rot = {}
