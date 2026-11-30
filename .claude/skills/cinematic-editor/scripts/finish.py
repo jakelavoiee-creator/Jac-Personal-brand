@@ -283,6 +283,13 @@ def finish(ws, video, out, plan, edl, captions="keywords", style="auto", sfx="on
     report = dict(captions=captions, style=style, cards=[dict(s=c["s"], e=c["e"], text=c["text"]) for c in cards], sfx=[], music=None)
     tmp = ws.out("renders", "tmp", "finish"); tmp.mkdir(parents=True, exist_ok=True)
     vf = []
+    import aesthetic as aes
+    if style in aes.STYLES and words and captions != "none":   # aesthetic engine: per-word animated phrases over the whole transcript
+        assf = tmp / "captions.ass"; assf.write_text(aes.render(words, W, H, style, t_end=dur), encoding="utf-8")
+        vf.append(f"subtitles=filename='{ffpath(assf)}':fontsdir='{ffpath(SKILL / 'assets' / 'fonts' / 'lib')}'")
+        report["cards"] = [dict(s=g[0]["s"], e=g[-1]["e"], text=" ".join(w["w"] for w in g)) for g in aes.groups(aes.merge_tokens(words), aes.STYLES[style]["group"])]
+        plan["captions_timeline"] = [dict(s=c["s"], e=c["e"], text=c["text"], y=0.80 if W > H else 0.74) for c in report["cards"]]
+        cards = []
     if cards:
         ass, yfrac = build_ass(cards, W, H, style, captions, hints)
         assf = tmp / "captions.ass"; assf.write_text(ass, encoding="utf-8")
@@ -331,7 +338,7 @@ def finish(ws, video, out, plan, edl, captions="keywords", style="auto", sfx="on
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--project", required=True); ap.add_argument("--video", required=True); ap.add_argument("--out", required=True)
-    ap.add_argument("--captions", default="keywords", choices=["keywords", "full", "none"]); ap.add_argument("--style", default="auto", choices=["auto", "punch", "luxe", "clean"])
+    ap.add_argument("--captions", default="keywords", choices=["keywords", "full", "none"]); ap.add_argument("--style", default="auto", help="auto|punch|luxe|clean or an aesthetic style id (e.g. inter_white, villa, editorial)")
     ap.add_argument("--sfx", default="on", choices=["on", "off"]); ap.add_argument("--music", default="auto"); ap.add_argument("--instruction", default="")
     a = ap.parse_args(); ws = Workspace(a.project)
     plan = json.loads((ws.root / "plans/edit_plan.json").read_text()); edl = json.loads((ws.root / "plans/edl.json").read_text())

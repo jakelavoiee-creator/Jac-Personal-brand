@@ -17,6 +17,9 @@ FONTDIRS = [HERE.parent / "assets" / "fonts" / "lib", HERE.parent / "assets" / "
 CREAM, WHITE, GOLD, GREY = "F6F1E7", "FFFFFF", "E3C48A", "BFBFBF"
 
 STYLES = {
+ "inter_white": dict(name="Inter Black, big white", base="Inter Black", accent="Inter Black", size=0.075, accent_scale=1.0, case="upper",
+                     color=WHITE, accent_color=WHITE, anim="word_fade", shadow=0, glow=False, group=3,
+                     use="clean bold captions: big white Inter Black, no glow/shadow/outline; each word appears as spoken"),
  "editorial": dict(name="Editorial mix", base="Satoshi Medium", accent="Instrument Serif Italic", size=0.050, accent_scale=1.45, case="lower",
                    color=CREAM, accent_color=CREAM, anim="word_blur", shadow=0.6, glow=False, group=5,
                    use="the default aesthetic look: sans sentence, the key word in italic serif"),
@@ -60,11 +63,14 @@ def clean(t): return re.sub(r"[^\w'’\-$%]", "", t)
 
 
 def groups(words, n):
+    """Phrases of <= n words, broken at pauses (> 0.3 s) and sentence ends; corrected brand phrases
+    ('Aura Miami', 'Too Creative') are never split across two captions."""
     gs, cur = [], []
     for w in words:
-        if cur and (len(cur) >= n or w["s"] - cur[-1]["e"] > 0.4): gs.append(cur); cur = []
+        joined = cur and cur[-1].get("fixed") and w.get("fixed") and len(cur) < n + 2
+        if cur and not joined and (len(cur) >= n or w["s"] - cur[-1]["e"] > 0.3 or re.search(r"[.?!]$", cur[-1]["w"])):
+            gs.append(cur); cur = []
         cur.append(w)
-        if re.search(r"[.?!,]$", w["w"]) and len(cur) >= 2: gs.append(cur); cur = []
     if cur: gs.append(cur)
     return gs
 
@@ -89,8 +95,10 @@ def render(words, W, H, sid, t_end=None):
     gs = groups(words, st["group"])
     for gi, g in enumerate(gs):
         s = g[0]["s"] - 0.05; e = (gs[gi + 1][0]["s"] - 0.06) if gi + 1 < len(gs) else min(g[-1]["e"] + 0.8, t_end or 1e9)
-        e = max(e, g[-1]["e"] + 0.25); k = key_index(g); dur = int((e - s) * 1000)
-        out_fade = f"\\fad(0,{min(220, dur // 4)})"
+        e = max(e, g[-1]["e"] + 0.25)
+        if gi + 1 < len(gs): e = min(e, gs[gi + 1][0]["s"] - 0.06)   # never overlap the next phrase
+        k = key_index(g); dur = int((e - s) * 1000)
+        out_fade = f"\\fad(0,{60 if st['anim'] == 'word_fade' else min(220, dur // 4)})"
         if st["anim"] == "villa":
             lead = " ".join(clean(w["w"]).upper() for j, w in enumerate(g) if j != k)
             kw = clean(g[k]["w"]); k0 = int((g[k]["s"] - s) * 1000)
@@ -110,6 +118,8 @@ def render(words, W, H, sid, t_end=None):
             if a in ("word_blur", "word_blur_tilt"):
                 tilt = "\\frz-4" if (is_k and a == "word_blur_tilt") else ""
                 tag = f"{{{fn}{tilt}\\alpha&HFF&\\blur9\\t({off},{off + 300},0.5,\\alpha&H00&\\blur0.6)}}"
+            elif a == "word_fade":   # clean: the word simply appears as it is spoken (80 ms fade, nothing else)
+                tag = f"{{{fn}\\alpha&HFF&\\t({off},{off + 80},\\alpha&H00&)}}"
             elif a == "word_rise":
                 tag = f"{{{fn}\\alpha&HFF&\\frx70\\blur6\\t({off},{off + 320},0.5,\\alpha&H00&\\frx0\\blur0.4)}}"
             elif a == "sweep":
