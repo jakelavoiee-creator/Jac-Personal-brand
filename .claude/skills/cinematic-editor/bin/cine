@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# cine: one command for the media system. No FFmpeg knowledge needed.
+#   cine ingest [FOLDER_OR_FILES...]   (no path = a folder picker opens)   -> ~/CineProjects/<folder name>
+#   cine search "close-up of the watch" [PROJECT]
+#   cine report [PROJECT] | cine doctor [PROJECT] | cine estimate [PROJECT] | cine clean [PROJECT]
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; S="$HERE/scripts"; PY="${PYTHON:-python3}"
+ROOT="${CINE_PROJECTS:-$HOME/CineProjects}"
+proj_for() { local n; n="$(basename "${1%/}")"; echo "$ROOT/${n// /_}"; }
+latest() { ls -dt "$ROOT"/*/ 2>/dev/null | head -1 | sed 's:/$::'; }
+cmd="${1:-help}"; shift || true
+case "$cmd" in
+  ingest)
+    if [ $# -eq 0 ]; then exec "$PY" "$S/ingest.py" all --pick --project "${CINE_PROJECT:-$ROOT/picked_$(date +%Y%m%d_%H%M)}"; fi
+    exec "$PY" "$S/ingest.py" all "$@" --project "${CINE_PROJECT:-$(proj_for "$1")}" ;;
+  search) q="$1"; shift; exec "$PY" "$S/footage.py" search "$q" --project "${1:-$(latest)}" ;;
+  report|doctor|estimate) exec "$PY" "$S/ingest.py" "$cmd" --project "${1:-$(latest)}" ;;
+  clean) exec "$PY" "$S/ingest.py" clean --project "${1:-$(latest)}" --frames --dry-run ;;
+  todo|show) exec "$PY" "$S/footage.py" "$cmd" --project "${1:-$(latest)}" ;;
+  render) exec "$PY" "$S/conform.py" "$@" ;;
+  *) sed -n '2,6p' "$0" ;;
+esac

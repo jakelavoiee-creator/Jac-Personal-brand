@@ -1,0 +1,6 @@
+numpy
+opencv-python-headless
+soundfile
+librosa
+faster-whisper
+mediapipe
