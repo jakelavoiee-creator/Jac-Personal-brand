@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cine Studio</title>
+<style>
+:root{--bg:#0b0c0f;--panel:#14161b;--panel2:#1b1e25;--line:#262a33;--text:#eef0f4;--mute:#8b93a3;--accent:#d9b36c;--ok:#5fd39a;--warn:#f2b84b;--err:#ff6b6b;--blue:#7fb4ff;
+--r:14px;--f:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Text","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 var(--f)}
+header{display:flex;align-items:center;gap:16px;padding:18px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,12,15,.92);backdrop-filter:blur(8px);z-index:5}
+.logo{font-weight:800;letter-spacing:.14em;font-size:13px}.logo b{color:var(--accent)}
+.pill{padding:4px 10px;border-radius:99px;background:var(--panel2);color:var(--mute);font-size:12px;white-space:nowrap}
+.pill.ok{color:var(--ok)}.pill.warn{color:var(--warn)}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;padding:22px 28px;max-width:1500px;margin:auto}
+@media(max-width:1000px){main{grid-template-columns:1fr;padding:16px}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 14px;font-weight:600}
+#drop{border:1.5px dashed #3a404c;border-radius:var(--r);padding:34px;text-align:center;transition:.15s;cursor:pointer}
+#drop.over{border-color:var(--accent);background:rgba(217,179,108,.06)}
+#drop .big{font-size:18px;font-weight:600;margin-bottom:4px}#drop .sub{color:var(--mute)}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:var(--panel2);color:var(--text);cursor:pointer}
+button:hover{background:#252a33}button.primary{background:var(--accent);color:#111;font-weight:700}button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;align-items:center}.grow{flex:1;min-width:0}
+.card{display:flex;gap:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin-top:10px}
+.thumb{width:132px;height:74px;border-radius:8px;background:#000 center/cover;flex:none;display:grid;place-items:center;color:var(--mute);font-size:11px;overflow:hidden}
+.thumb.v{width:74px;height:132px}
+.name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{color:var(--mute);font-size:12px}
+.bar{height:6px;background:#0e1014;border-radius:9px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#f3d9a4);transition:width .2s}
+.st{font-size:12px}.st.ok{color:var(--ok)}.st.err{color:var(--err)}.st.warn{color:var(--warn)}
+.badge{font-size:11px;padding:2px 8px;border-radius:99px;background:#0e1014;color:var(--mute);margin-left:6px}
+.badge.ready{color:var(--ok)}.badge.analyzing,.badge.scanned{color:var(--blue)}.badge.error,.badge.needs{color:var(--err)}
+.moments{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.moments div{width:92px}.moments img{width:92px;height:52px;object-fit:cover;border-radius:6px;display:block}
+.moments span{font-size:10px;color:var(--mute)}
+label{display:block;color:var(--mute);font-size:12px;margin:10px 0 4px}
+textarea,select,input[type=text],input[type=number]{width:100%;background:#0e1014;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit}
+textarea{min-height:86px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+pre{background:#0a0b0e;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:220px;overflow:auto;font:11.5px/1.45 ui-monospace,Menlo,monospace;color:#b9c0cc;white-space:pre-wrap;margin:8px 0 0}
+video{width:100%;border-radius:10px;background:#000;max-height:520px;margin-top:10px}
+.small{font-size:12px;color:var(--mute)}a{color:var(--accent)}
+.res{display:flex;gap:10px;margin-top:8px}.res img{width:110px;height:62px;object-fit:cover;border-radius:6px}
+.empty{color:var(--mute);padding:10px 0}
+.check{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:12px;margin-top:8px}.check input{margin:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">CINE <b>STUDIO</b></div>
+  <span class="pill" id="proj">…</span><span class="pill" id="disk">…</span><span class="pill" id="mach">checking machine…</span>
+  <span class="grow"></span><span class="pill" id="claude">…</span>
+</header>
+<main>
+<div>
+  <section>
+    <h2>1 · Upload original footage</h2>
+    <div id="drop"><div class="big">Drop 4K videos, folders' contents or audio here</div>
+      <div class="sub">or <button id="browse" type="button">Browse files</button> · any size · originals are stored untouched</div>
+      <input type="file" id="file" multiple hidden accept="video/*,audio/*,.mov,.mp4,.mkv,.mxf,.m4v,.mts,.braw,.r3d,.wav,.aif,.aiff">
+    </div>
+    <div id="queue"></div>
+  </section>
+  <section style="margin-top:22px">
+    <div class="row"><h2 class="grow" style="margin:0">2 · Footage library</h2><span class="small" id="ingeststat"></span><button id="logbtn" type="button">Log</button></div>
+    <pre id="inglog" hidden></pre>
+    <div id="lib"><div class="empty">No footage yet. Upload above.</div></div>
+  </section>
+</div>
+<div>
+  <section>
+    <h2>3 · Find a shot</h2>
+    <div class="row"><input type="text" id="q" placeholder="close-up of the hoodie · footage that feels lonely · the line about free shirts"><button id="go" type="button">Search</button></div>
+    <div id="sres" class="small"></div>
+  </section>
+  <section style="margin-top:22px">
+    <h2>4 · Edit</h2>
+    <label>Instruction for the editor</label>
+    <textarea id="instr" placeholder="e.g. 30-second Reel for the buy-one-get-one offer. Keep the bloopers at the start, keywords only, product popups, confident and premium."></textarea>
+    <div class="grid2">
+      <div><label>Feeling (emotion engine)</label><select id="emo"></select></div>
+      <div><label>Platform</label><select id="plat"><option value="reels">Instagram Reels</option><option value="tiktok">TikTok</option><option value="shorts">YouTube Shorts</option><option value="youtube_landscape">YouTube (16:9)</option></select></div>
+      <div><label>Type of edit</label><select id="mode"><option value="talk">Talking / story (speech-led)</option><option value="montage">Montage (music-led)</option></select></div>
+      <div><label>Max length (s)</label><input type="number" id="max" value="45" min="5" max="600"></div>
+      <div><label>Main clip (A-roll)</label><select id="aroll"><option value="">auto: clip with most speech</option></select></div>
+      <div><label>Music (montage)</label><select id="music"><option value="">none</option></select></div>
+    </div>
+    <label>Editor</label>
+    <select id="engine"><option value="pipeline">Built-in pipeline (plan → render from originals → grade → master → QC)</option><option value="claude">Claude Code + Cinematic Editor skill (reads your instruction)</option></select>
+    <div class="check"><input type="checkbox" id="nocrop"><span>Don't crop (keep the original framing)</span></div>
+    <div class="check"><input type="checkbox" id="upscale"><span>Allow upscaling if a crop needs it (otherwise it stops and tells you)</span></div>
+    <div class="row" style="margin-top:14px"><button class="primary" id="editbtn" type="button">Create edit</button><span class="small" id="editnote"></span></div>
+    <div id="jobs"></div>
+  </section>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s), fmtB=b=>{const u=['B','KB','MB','GB','TB'];let i=0;while(b>=1024&&i<4){b/=1024;i++}return b.toFixed(i?1:0)+' '+u[i]};
+const fmtT=s=>{if(!isFinite(s))return '–';s=Math.round(s);return (s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s%3600/60)).padStart(s>=3600?2:1,'0')+':'+String(s%60).padStart(2,'0')};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let state=null; const items=[]; let active=0; const MAXPAR=2;
+
+// ---------- picking files
+const drop=$('#drop'), file=$('#file');
+$('#browse').onclick=e=>{e.stopPropagation();file.click()}; drop.onclick=()=>file.click();
+file.onchange=()=>{add([...file.files]);file.value=''};
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>add([...e.dataTransfer.files]));
+
+function add(files){
+  for(const f of files){
+    const it={f,id:null,offset:0,state:'queued',xhr:null,speed:0,el:document.createElement('div'),cancelled:false};
+    it.el.className='card';
+    it.el.innerHTML=`<div class="thumb">preview…</div><div class="grow"><div class="row"><div class="name grow">${esc(f.name)}</div><button class="cx" type="button">Cancel</button></div>
+      <div class="meta">${fmtB(f.size)} · <span class="md">reading…</span></div><div class="bar"><i></i></div><div class="st">queued</div></div>`;
+    it.el.querySelector('.cx').onclick=()=>cancel(it);
+    $('#queue').prepend(it.el); items.push(it); probe(it);
+  }
+  pump();
+}
+function probe(it){ // browser-side preview: duration, resolution, thumbnail. Large files are NOT read into memory.
+  const isA=/^audio\//.test(it.f.type)||/\.(wav|aif|aiff|mp3|m4a)$/i.test(it.f.name);
+  const v=document.createElement(isA?'audio':'video'); v.preload='metadata'; v.muted=true; const url=URL.createObjectURL(it.f); v.src=url;
+  const md=it.el.querySelector('.md'), th=it.el.querySelector('.thumb');
+  let freed=false; const free=()=>{if(freed)return;freed=true;v.removeAttribute('src');v.load();setTimeout(()=>URL.revokeObjectURL(url),500)};
+  const fail=()=>{md.textContent=isA?'audio':'preview not available in this browser (e.g. ProRes/RAW); the server analyzes it after upload';th.textContent=isA?'♪ audio':'no preview';free()};
+  v.onerror=fail;
+  v.onloadedmetadata=()=>{ if(isA){md.textContent=`audio · ${fmtT(v.duration)}`;th.textContent='♪ audio';free();return}
+    if(!v.videoWidth){const d=v.duration;fail();if(isFinite(d))md.textContent=`${fmtT(d)} · codec not previewable in this browser (fine: the server reads it)`;return}
+    md.textContent=`${v.videoWidth}×${v.videoHeight} · ${fmtT(v.duration)}`+(v.videoWidth>=3840||v.videoHeight>=3840?' · 4K':'');
+    if(v.videoHeight>v.videoWidth) th.classList.add('v');
+    v.currentTime=Math.min(1,(v.duration||2)/3)};
+  v.onseeked=()=>{try{const c=document.createElement('canvas');const w=320,h=Math.round(320*v.videoHeight/v.videoWidth)||180;c.width=w;c.height=h;
+    c.getContext('2d').drawImage(v,0,0,w,h);th.style.backgroundImage=`url(${c.toDataURL('image/jpeg',.8)})`;th.textContent=''}catch(e){} free()};
+  setTimeout(()=>{if(md.textContent==='reading…')fail()},15000);
+}
+// ---------- resumable chunked upload
+function pump(){ while(active<MAXPAR){const it=items.find(i=>i.state==='queued');if(!it)break;active++;upload(it).finally(()=>{active--;pump()})} }
+async function api(path,opt={}){const r=await fetch(path,{headers:{'Content-Type':'application/json'},...opt});const j=await r.json().catch(()=>({}));if(!r.ok&&r.status!==409)throw new Error(j.error||r.statusText);return Object.assign(j,{_status:r.status})}
+function setSt(it,txt,cls=''){const s=it.el.querySelector('.st');s.textContent=txt;s.className='st '+cls}
+function putChunk(it,blob,offset){return new Promise((res,rej)=>{const x=new XMLHttpRequest();it.xhr=x;
+  x.open('PUT',`/api/upload/${it.id}?offset=${offset}`);x.upload.onprogress=e=>showProg(it,offset+e.loaded);
+  x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){} if(x.status===200||x.status===409)res(j);else rej(new Error(j.error||('HTTP '+x.status)))};
+  x.onerror=()=>rej(new Error('network error'));x.onabort=()=>rej(new Error('cancelled'));x.send(blob)})}
+function showProg(it,done){const now=performance.now();if(!it.t0){it.t0=now;it.b0=done}
+  const dt=(now-it.t0)/1000,sp=dt>0.5?(done-it.b0)/dt:0,eta=sp?(it.f.size-done)/sp:0;
+  it.el.querySelector('.bar i').style.width=(100*done/it.f.size).toFixed(1)+'%';
+  setSt(it,`uploading ${(100*done/it.f.size).toFixed(1)}% · ${fmtB(done)} of ${fmtB(it.f.size)}${sp?` · ${fmtB(sp)}/s · ${fmtT(eta)} left`:''}`)}
+async function upload(it){
+  try{ it.state='uploading'; setSt(it,'starting…');
+    const init=await api('/api/upload/init',{method:'POST',body:JSON.stringify({name:it.f.name,size:it.f.size,lastModified:it.f.lastModified})});
+    it.id=init.id; let off=init.offset; const CH=init.chunk||16*1024*1024;
+    if(init.done){it.el.querySelector('.bar i').style.width='100%';setSt(it,'already in the library ✓','ok');it.state='done';it.el.querySelector('.cx').remove();return}
+    if(off>0)setSt(it,`resuming at ${fmtB(off)}…`);
+    while(off<it.f.size){ if(it.cancelled)return;
+      let tries=0,j;
+      for(;;){ try{ j=await putChunk(it,it.f.slice(off,Math.min(off+CH,it.f.size)),off); break }
+        catch(e){ if(it.cancelled||e.message==='cancelled')return; if(++tries>6)throw e; setSt(it,`connection hiccup, retrying (${tries}/6)…`,'warn');
+          await new Promise(r=>setTimeout(r,800*tries)); const again=await api('/api/upload/init',{method:'POST',body:JSON.stringify({name:it.f.name,size:it.f.size,lastModified:it.f.lastModified})}); off=again.offset } }
+      off=j.offset; showProg(it,off) }
+    setSt(it,'finalising…'); const c=await api(`/api/upload/${it.id}/complete`,{method:'POST'});
+    if(c._status!==200)throw new Error(c.error||'could not finalise');
+    it.state='done'; it.el.querySelector('.bar i').style.width='100%'; it.el.querySelector('.cx').remove();
+    setSt(it,`uploaded ✓ stored at ${c.stored} · analysis starts automatically`,'ok'); refresh();
+  }catch(e){ it.state='error'; setSt(it,'error: '+e.message+' (press Retry; it resumes where it stopped)','err');
+    const b=it.el.querySelector('.cx'); if(b){b.textContent='Retry';b.onclick=()=>{it.state='queued';it.cancelled=false;b.textContent='Cancel';b.onclick=()=>cancel(it);pump()}} }
+}
+async function cancel(it){ it.cancelled=true; it.state='cancelled'; if(it.xhr)it.xhr.abort(); if(it.id) await api(`/api/upload/${it.id}`,{method:'DELETE'}).catch(()=>{});
+  setSt(it,'cancelled (partial data deleted)','warn'); const b=it.el.querySelector('.cx'); if(b)b.remove() }
+window.addEventListener('beforeunload',e=>{if(items.some(i=>i.state==='uploading')){e.preventDefault();e.returnValue=''}});
+
+// ---------- library, ingest, search, edit
+async function refresh(){
+  try{ state=await api('/api/state') }catch(e){ $('#mach').textContent='server not reachable'; return }
+  $('#proj').textContent='📁 '+state.media_dir; $('#disk').textContent=state.free_h+' free';
+  const m=state.machine; $('#mach').textContent=m.checked?`${m.cores}-core · ${m.ram_gb} GB${m.hw_encoders&&m.hw_encoders.length?' · HW encode '+m.hw_encoders[0]:''}`:'checking machine…';
+  $('#claude').textContent=state.claude_cli?'Claude Code CLI ✓':'Claude CLI not found (built-in pipeline only)'; $('#claude').className='pill '+(state.claude_cli?'ok':'warn');
+  const ing=state.ingest; $('#ingeststat').textContent=ing.status==='running'?'analyzing… ':ing.status==='done'?'analysis up to date ':ing.status==='idle'?'':ing.status;
+  $('#inglog').textContent=ing.log.join('\n');
+  const emo=$('#emo'); if(!emo.options.length){state.emotions.forEach(e=>emo.add(new Option(e,e))); emo.value='confidence'}
+  const ar=$('#aroll'),mu=$('#music'); const keepA=ar.value,keepM=mu.value;
+  ar.length=1; mu.length=1; state.clips.filter(c=>c.kind==='video'&&c.stage!=='error').forEach(c=>ar.add(new Option(c.name,c.name)));
+  state.clips.filter(c=>c.kind==='audio').forEach(c=>mu.add(new Option(c.name,c.name))); ar.value=keepA; mu.value=keepM;
+  const L=$('#lib'); if(!state.clips.length){L.innerHTML='<div class="empty">No footage yet. Upload above.</div>';return}
+  L.innerHTML=state.clips.map(c=>{const b=c.best[0];const badge=c.stage.split(' ')[0];
+    return `<div class="card"><div class="thumb ${c.res&&+c.res.split('x')[1]>+c.res.split('x')[0]?'v':''}" style="${b&&b.thumb?`background-image:url('/${b.thumb}')`:''}">${b&&b.thumb?'':(c.kind==='audio'?'♪':'…')}</div>
+      <div class="grow"><div class="name">${esc(c.name)}<span class="badge ${badge}">${esc(c.stage)}</span></div>
+      <div class="meta">${[c.size_h,c.res,c.fps&&c.fps+' fps',c.codec,c.bit_depth&&c.bit_depth+'-bit',c.hdr,c.vfr?'VFR':'',c.duration&&fmtT(c.duration),c.shots?c.shots+' shots':'',c.proxy?'proxy ✓':''].filter(Boolean).map(esc).join(' · ')}</div>
+      ${c.problem?`<div class="st ${c.stage==='error'||badge==='needs'?'err':'warn'}">${esc(c.problem)}${c.fix?' → '+esc(c.fix):''}</div>`:''}
+      ${c.transcript?`<div class="small">“${esc(c.transcript.slice(0,160))}…”</div>`:''}
+      ${c.best.length?`<div class="moments">${c.best.map(s=>`<div title="${esc(s.descr||s.move||'')}"><img src="/${s.thumb}" loading="lazy"><span>${s.t} · ${esc(s.size||'')} · ${(s.score||0).toFixed(2)}</span></div>`).join('')}</div>`:''}
+      </div></div>`}).join('');
+}
+$('#logbtn').onclick=()=>{$('#inglog').hidden=!$('#inglog').hidden};
+$('#go').onclick=async()=>{const q=$('#q').value.trim();if(!q)return;$('#sres').textContent='searching…';
+  try{const r=await api('/api/search?q='+encodeURIComponent(q));
+    $('#sres').innerHTML=(r.line?`<div>line: “${esc(r.line.text)}” in ${esc(r.line.media)}</div>`:'')+(r.results.length?r.results.map(x=>`<div class="res">${x.hero?`<img src="/${x.hero}">`:''}<div><b>${esc(x.file)}</b> ${x.timecode}<br>${esc(x.size||'')} · ${esc(x.camera||'')}<br>${esc(x.descr||x.transcript||'')}</div></div>`).join(''):'<div>no matches</div>')+(r.note?`<div class="st warn">${esc(r.note)}</div>`:'')}
+  catch(e){$('#sres').textContent='error: '+e.message}};
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
+$('#editbtn').onclick=async()=>{
+  if(!state||!state.clips.some(c=>c.stage==='ready')){$('#editnote').textContent='wait until at least one clip is ready';return}
+  const req={instruction:$('#instr').value,emotion:$('#emo').value,platform:$('#plat').value,mode:$('#mode').value,max:+$('#max').value,aroll:$('#aroll').value,
+    music:$('#music').value,engine:$('#engine').value,no_crop:$('#nocrop').checked,allow_upscale:$('#upscale').checked};
+  const r=await api('/api/edit',{method:'POST',body:JSON.stringify(req)}); $('#editnote').textContent='job '+r.id+' started'; pollJobs()};
+async function pollJobs(){const J=await api('/api/jobs').catch(()=>({}));const ks=Object.keys(J).filter(k=>!k.startsWith('_')).reverse();
+  $('#jobs').innerHTML=ks.map(k=>{const j=J[k];return `<div class="card" style="display:block"><div class="row"><b class="grow">Edit ${k} · ${esc(j.request.emotion)} · ${esc(j.engine||'')}</b><span class="st ${j.status==='done'?'ok':j.status==='running'?'':'err'}">${esc(j.status)}</span></div>
+    ${j.output?`<video controls src="/exports/${encodeURIComponent(j.output)}"></video><div class="small"><a href="/exports/${encodeURIComponent(j.output)}" download>Download ${esc(j.output)}</a>${j.report?` · <a href="/exports/${encodeURIComponent(j.report)}" target="_blank">report</a>`:''}</div>`:''}
+    ${j.qc&&j.qc.length?`<div class="small">QC notes: ${j.qc.map(q=>`[${q.sev}] ${esc(q.check)}: ${esc(q.msg)}`).join('<br>')}</div>`:''}
+    <pre>${esc(j.log.join('\n'))}</pre></div>`}).join('');
+  if(ks.some(k=>J[k].status==='running'))setTimeout(pollJobs,2000)}
+refresh(); setInterval(refresh,3000); pollJobs();
+</script>
+</body>
+</html>
