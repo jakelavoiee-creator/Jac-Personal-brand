@@ -113,7 +113,11 @@ def frames_at(src, times, w=480, pre=None):
     return out
 
 
-def shots(src, dur, thresh=0.32):
+def shots(src, dur, thresh=0.32, cuts=None):
+    """Shot segments. Known cut points (from an EDL) beat detection: pass cuts=[t, ...]."""
+    if cuts:
+        b = [0.0] + sorted(c for c in cuts if 0.15 < c < dur - 0.15) + [dur]
+        return [(b[i], b[i + 1]) for i in range(len(b) - 1) if b[i + 1] - b[i] > 0.1]
     r = subprocess.run(["ffmpeg", "-v", "info", "-i", str(src), "-vf", f"select='gt(scene,{thresh})',showinfo", "-an", "-f", "null", "-"],
                        capture_output=True, text=True).stderr
     cuts = sorted({round(float(x), 3) for x in __import__("re").findall(r"pts_time:([\d.]+)", r)})
@@ -345,25 +349,41 @@ def cmd_grade(a):
     p = probe(a.src); hdr_vf, kind = input_filter(p, a.input)
     if kind != "rec709": print(f"input transform: {kind}")
     if is_hdr(p) and not hdr_vf: print("warning: HDR source but ffmpeg lacks zscale; grading the HLG/PQ signal as-is (may look washed out)")
-    segs = shots(a.src, p["duration"]) if not a.single else [(0.0, p["duration"])]
+    known = [float(x) for x in (getattr(a, "cuts", None) or "").split(",") if x.strip()]
+    segs = [(0.0, p["duration"])] if a.single else shots(a.src, p["duration"], thresh=0.22, cuts=known)
     work = Path(tempfile.mkdtemp(prefix="grade_")); parts = []
     ref = None
     if a.match_ref is not None:
         ref = avg_stats([measure(f) for f in frames_at(a.src, [a.match_ref], pre=hdr_vf)])
     report = []
     for k, (s, e) in enumerate(segs):
-        st = avg_stats([measure(f) for f in frames_at(a.src, [s + (e - s) * f for f in (0.25, 0.5, 0.75)], pre=hdr_vf)])
+        fr = frames_at(a.src, [s + (e - s) * f for f in (0.25, 0.5, 0.75)], pre=hdr_vf)
+        st = avg_stats([measure(f) for f in fr])
         tgt = dict(pp)
         if ref is not None:  # shot matching to a hero reference: aim this shot at the reference's measured exposure
             tgt["mid_y"] = ref["y_p50"]; tgt["skin_y"] = ref.get("skin_y", tgt.get("skin_y", 0.56))
         corr = correction_params(st, tgt, 0.0 if a.no_correct else 1.0)
-        cube = work / f"s{k}.cube"; write_cube(cube, corr, look, skin_protect=not a.no_skin_protect)
+        # self-check: predict this shot's result on its own frames; if the LOOK crushes or clips beyond the source, soften it
+        slook = dict(look); guard = []
+        for it in range(6):
+            pr = avg_stats([measure(transform(f, corr, slook, not a.no_skin_protect)) for f in fr[:2]]) if fr else None
+            if not pr: break
+            crush_lim = max(3.0, st["crush_pct"] + 1.5); clip_lim = max(1.5, st["clip_pct"] + 1.0)
+            if pr["crush_pct"] <= crush_lim and pr["clip_pct"] <= clip_lim: break
+            if pr["crush_pct"] > crush_lim:
+                slook["contrast"] = 1 + (slook.get("contrast", 1.0) - 1) * 0.6; slook["fade"] = slook.get("fade", 0.0) + 0.012
+                corr["black"] = max(0.0, corr["black"] * 0.5)
+            if pr["clip_pct"] > clip_lim:
+                slook["rolloff_knee"] = max(0.6, slook.get("rolloff_knee", 0.82) - 0.05)   # highlights via roll-off, never exposure (that crushes dim shots)
+            guard.append(f"pass {it + 1}: predicted crush {pr['crush_pct']:.1f}% clip {pr['clip_pct']:.1f}% -> softened")
+        if guard: print(f"  shot {k}: grade self-check softened the look ({guard[-1]})")
+        cube = work / f"s{k}.cube"; write_cube(cube, corr, slook, skin_protect=not a.no_skin_protect)
         out = work / f"s{k}.mp4"
         vf = (hdr_vf + "," if hdr_vf else "") + f"format=rgb24,lut3d=file='{cube}':interp=tetrahedral"
         fc = f"[0:v]{vf}[in];" + finishing_chain(fx, p["w"], p["h"]) + ";[out]format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv[v]"
         sh(["ffmpeg", "-y", "-v", "error", "-ss", f"{s:.3f}", "-t", f"{e - s:.3f}", "-i", str(a.src), "-filter_complex", fc,
             "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-g", "30", str(out)])
-        parts.append(out); report.append(dict(shot=k, start=s, end=e, correction=corr))
+        parts.append(out); report.append(dict(shot=k, start=s, end=e, correction=corr, self_check=guard))
     lst = work / "list.txt"; lst.write_text("".join(f"file '{x}'\n" for x in parts))
     sh(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(a.src), "-map", "0:v", "-map", "1:a?",
         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(a.out)])
@@ -381,13 +401,29 @@ def cmd_qc(a):
     match_rows = [r for r, (s, e) in zip(rows, segs) if not any(s >= x0 - 0.15 and e <= x1 + 0.15 for x0, x1 in excl)] or rows
     ref_crush = ref_clip = None
     if getattr(a, "ref", None):
+        # like-for-like: measure the reference at the SAME timestamps as the output; attribute only the excess to the grade
         rp = probe(a.ref); rpre, _ = input_filter(rp, "auto")
-        rr = [avg_stats([measure(f) for f in frames_at(a.ref, [s + (e - s) * 0.5], pre=rpre)]) for s, e in shots(a.ref, rp["duration"])]
-        ref_crush = max(r["crush_pct"] for r in rr); ref_clip = max(r["clip_pct"] for r in rr)
+        same = abs(rp["duration"] - p["duration"]) < 0.5
+        excess_c, excess_k, worst = [], [], None
+        for (s, e), r in zip(segs, rows):
+            ts = [s + (e - s) * f for f in (0.3, 0.7)]
+            rr = avg_stats([measure(f) for f in frames_at(a.ref, ts, pre=rpre)]) if same else None
+            if rr:
+                excess_c.append((r["crush_pct"] - rr["crush_pct"], r["crush_pct"], rr["crush_pct"], s))
+                excess_k.append((r["clip_pct"] - rr["clip_pct"], r["clip_pct"], rr["clip_pct"], s))
+        if excess_c:
+            wc = max(excess_c); wk = max(excess_k)
+            ref_crush = max(x[2] for x in excess_c if x[1] == max(y[1] for y in excess_c)); ref_clip = max(x[2] for x in excess_k if x[1] == max(y[1] for y in excess_k))
+            a._grade_added = dict(crush=wc, clip=wk)
     res = []
     def chk(ok, name, msg, sev="WARN"): res.append(("PASS" if ok else sev, name, msg))
     clip = max(r["clip_pct"] for r in rows); crush = max(r["crush_pct"] for r in rows)
+    ga = getattr(a, "_grade_added", None)
     def src_note(v, rv):
+        if ga is not None:
+            key = "crush" if v == crush else "clip"; d, o, r_, t = ga[key]
+            return (f" (worst shot already {rv:.1f}% in the source at the same moment; the grade adds at most {d:+.1f} points anywhere"
+                    + (f", near {t:.1f}s: soften contrast there)" if d > 2.0 else ": baked in at capture, fix on set or accept)"))
         if rv is None: return ""
         return (f" (source already {rv:.1f}%: baked in at capture, not introduced by the grade; fix = expose brighter on set, or accept)"
                 if v <= rv + 2.0 else f" (source {rv:.1f}%: the GRADE added {v - rv:.1f} points; reduce contrast/lower blacks less)")
@@ -445,7 +481,7 @@ def main():
     x.add_argument("--input", default="auto", help="auto|rec709|hdr|apple_log (log footage MUST be normalised first)")
     x.add_argument("--intensity", type=float, default=1.0); x.add_argument("--no-correct", action="store_true")
     x.add_argument("--no-skin-protect", action="store_true"); x.add_argument("--match-ref", type=float)
-    x.add_argument("--single", action="store_true", help="treat as one shot"); x.add_argument("--no-qc", action="store_true")
+    x.add_argument("--single", action="store_true", help="treat as one shot"); x.add_argument("--cuts", help="known cut times from the EDL, e.g. 2.0,4.0,6.1"); x.add_argument("--no-qc", action="store_true")
     x = sp.add_parser("qc"); x.add_argument("src"); x.add_argument("--ref"); x.add_argument("--json")
     sp.add_parser("list")
     a = ap.parse_args()

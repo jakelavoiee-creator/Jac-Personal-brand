@@ -50,11 +50,12 @@ def speech_runs(words, segs, gap=0.45, pad=0.08):
 
 def choose_preset(emotion, E, luma):
     P = json.loads((HERE.parent / "presets/color-presets.json").read_text())["presets"]
+    skipped = []
     for c in E["color"]:
         p = P[c]; dark_look = p["correct"].get("mid_y", 0.42) < 0.36
         if luma is not None and luma < 0.2 and dark_look:
-            continue   # dark looks on dark phone footage turn to mud (preset's own do_not_use_when)
-        return c, f"first {emotion} preset compatible with footage (median luma {luma:.2f}); skipped dark looks" if luma is not None and luma < 0.2 else f"primary {emotion} preset"
+            skipped.append(c); continue   # dark looks on dark phone footage turn to mud (preset's own do_not_use_when)
+        return c, (f"{emotion} preset; skipped {', '.join(skipped)} (dark look on dark footage, median luma {luma:.2f})" if skipped else f"primary {emotion} preset")
     return E["color"][0], "fallback"
 
 
@@ -73,7 +74,9 @@ def plan(a):
     if not words: sys.exit(f"{ar['name']} has no transcript; run ingest.py audio first")
     kept = segs if a.keep_takes else drop_retakes(segs)
     dropped = [s for s in segs if s not in kept]
-    runs = speech_runs(words, kept)
+    lo = em["asl"][0]
+    gap = 0.30 if lo <= 1.0 else 0.45 if lo <= 2.0 else 0.65 if lo <= 3.0 else 0.95   # slow emotions keep breaths and pauses
+    runs = speech_runs(words, kept, gap=gap, pad=0.08 if gap < 0.6 else 0.18)
     total = sum(r["e"] - r["s"] for r in runs)
     # export + framing
     vertical = a.platform in ("reels", "tiktok", "shorts", "universal_vertical")
@@ -130,7 +133,7 @@ def plan(a):
                 aroll=ar["name"], duration=round(total, 2), max_duration=a.max,
                 decisions=[dict(what=f"keep the last take of restarted lines; dropped {len(dropped)} segment(s)", why="bloopers/false starts end with the clean take",
                                 dropped=[s["text"][:60] for s in dropped]),
-                           dict(what=f"tighten pauses > 0.45 s, remove fillers -> {len(runs)} piece(s), {total:.1f}s", why=f"{a.emotion} ASL target {em['asl']}s"),
+                           dict(what=f"tighten pauses > {gap:.2f} s, remove fillers -> {len(runs)} piece(s), {total:.1f}s", why=f"{a.emotion}: ASL {em['asl']}s; {em['silence']}"),
                            dict(what=f"{len(broll)} b-roll cutaway(s)", why="sentences longer than 1.5x the ASL ceiling get a picture change; face kept on each sentence start"),
                            dict(what=f"framing: {reframe}, export {exp}", why=why_frame),
                            dict(what=f"grade: {preset}", why=why_p),
@@ -150,6 +153,78 @@ def plan(a):
     print(f"review {ws.root / 'plans/edit_plan.json'} and edl.json, then: cine.py run --project {ws.root}")
 
 
+MUSIC_STRATEGY = {**{k: "luxury" for k in ("luxury", "desire", "calm", "awe")},
+                  **{k: "emotional" for k in ("sadness", "nostalgia", "hope", "intimacy", "loneliness", "trust")},
+                  **{k: "trailer" for k in ("suspense", "tension", "fear", "pride")}}
+
+
+def plan_montage(a):
+    """Music-led montage (no dialogue): best shots, ordered as a story, cut on the music grid for the emotion."""
+    ws = Workspace(a.project); import music, footage
+    E = json.loads((HERE.parent / "presets/emotions.json").read_text())["emotions"]; em = E[a.emotion]
+    mt = ws.media(a.music)
+    if not mt: sys.exit(f"music {a.music} is not in the project: ingest it first")
+    M = music.analyze(mt["path"]); strategy = MUSIC_STRATEGY.get(a.emotion, "montage")
+    target = min(a.max, M["duration"] - 1)
+    start = music.best_window(M, target)
+    cuts = [0.0] + [c for c in music.cuts(M, strategy, target, start)["cuts"] if c < target - 0.4] + [target]
+    lo, hi = em["asl"]
+    merged = [0.0]   # honour the emotion's shot length: merge grid slots shorter than ASL min
+    for c in cuts[1:]:
+        if c - merged[-1] >= lo * 0.9 or c == target: merged.append(c)
+    if a.query: pool = [ws.db.execute("select * from shots where id=?", (x["shot"],)).fetchone() for x in footage.search(ws, a.query, k=60)["results"]]
+    else: pool = list(ws.db.execute("select * from shots where dup_of is null order by score desc"))
+    pool = [dict(s) for s in pool if s and (s["e"] - s["s"]) >= 1.0 and not s["dup_of"]]
+    vertical_ = a.platform in ("reels", "tiktok", "shorts", "universal_vertical"); W_ = 1080 if (a.export in ("auto",) or a.export.startswith("1080")) else 2160
+    allm = {m["id"]: m for m in ws.media()}
+    def native(sh):   # can this shot fill the export frame without upscaling?
+        m = allm[sh["media_id"]]; w, h = m["disp_w"] or 0, m["disp_h"] or 0
+        cw = min(w, h * 9 / 16) if vertical_ else min(w, h * 16 / 9)
+        return cw >= W_ * 0.98
+    nat = [s_ for s_ in pool if native(s_)]
+    if len(nat) >= 3: pool = nat
+    else: print(f"warning: only {len(nat)} shot(s) are native at this export; the montage will need --allow-upscale or a smaller export")
+    if len(pool) < 3: sys.exit("not enough usable shots for a montage (need >= 3 analysed, non-duplicate shots >= 1 s)")
+    opener = max(pool, key=lambda s: (s["score"] or 0) + (0.2 if s["shot_size"] in ("EWS", "WS", "ECU") else 0)); pool.remove(opener)
+    closer = max(pool, key=lambda s: s["score"] or 0); pool.remove(closer)
+    middle = sorted(pool, key=lambda s: (s["motion"] or 0) + (s["score"] or 0))   # escalate toward the end
+    seq = [opener] + middle + [closer]
+    slots = list(zip(merged, merged[1:]))
+    if len(seq) < len(slots): seq = seq[:-1] + (middle * 4)[: len(slots) - len(seq)] + [closer]
+    seq = seq[: len(slots) - 1] + [closer]
+    clips, used = [], []
+    mids = {m["id"]: m for m in ws.media()}
+    vertical = a.platform in ("reels", "tiktok", "shorts", "universal_vertical")
+    for (t0, t1), sh in zip(slots, seq):
+        d = t1 - t0; mm = mids[sh["media_id"]]
+        mid = (sh["s"] + sh["e"]) / 2; i0 = max(sh["s"] + 0.05, min(mid - d / 2, sh["e"] - d - 0.05))
+        sp = 1.0
+        if sh["e"] - sh["s"] < d + 0.1:   # shot too short for the slot: slow it (never below 0.5x), else it will hold short
+            sp = max(0.5, (sh["e"] - sh["s"] - 0.1) / d); i0 = sh["s"] + 0.05
+        land = mm["disp_w"] > mm["disp_h"]
+        clips.append(dict(media=sh["media_id"], **{"in": round(i0, 3), "out": round(i0 + d * sp, 3)}, speed=round(sp, 3), audio=False,
+                          reframe="center" if (vertical and land) else "fit", why=f"shot #{sh['id']} score {sh['score']:.2f} {sh['shot_size']} {sh['cam_move'][:20]}"))
+    exp = a.export if a.export != "auto" else ("1080_vertical" if vertical else "1080_landscape")
+    luma = float(np.mean([s["luma"] or 0.3 for s in seq]))
+    preset, why_p = choose_preset(a.emotion, em, luma)
+    edl = dict(timeline=dict(fps=30), clips=clips, broll=[], audio=[dict(media=mt["id"], at=0, **{"in": round(start, 3)}, gain_db=0, role="music")])
+    plan = dict(name=f"montage_{a.emotion}", emotion=a.emotion, platform=a.platform, export=exp, mode="montage", duration=round(target, 2),
+                structure="music: intro -> build -> drop -> outro; images escalate; strongest image opens, second strongest closes",
+                decisions=[dict(what=f"music {mt['name']}: {M['bpm']} BPM, window from {start:.2f}s, strategy '{strategy}'", why=STRATEGY_NOTE(strategy)),
+                           dict(what=f"{len(clips)} shots on the {strategy} grid (slots >= {lo}s)", why=f"{a.emotion} ASL {em['asl']}s"),
+                           dict(what=f"opener #{opener['id']}, closer #{closer['id']}", why="strongest image first (hook), second strongest last (resolve/loop)"),
+                           dict(what=f"grade: {preset}", why=why_p), dict(what="no captions (no speech)", why="type only for a claim/CTA if the brief has one")],
+                color_preset=preset, caption_style=None, music=em["music"], transitions=em["transitions"])
+    ws.out("plans", "edit_plan.json").write_text(json.dumps(plan, indent=1)); ws.out("plans", "edl.json").write_text(json.dumps(edl, indent=1))
+    print(f"montage plan: {len(clips)} shots, {target:.1f}s on {mt['name']} ({M['bpm']} BPM, {strategy}), grade {preset}")
+    for d_ in plan["decisions"]: print(f"  - {d_['what']}  [{d_['why']}]")
+
+
+def STRATEGY_NOTE(s):
+    import music
+    return music.STRATEGY[s]["note"]
+
+
 def run_pipeline(a):
     ws = Workspace(a.project); T = {}
     P = json.loads(Path(a.plan or ws.root / "plans/edit_plan.json").read_text())
@@ -161,7 +236,12 @@ def run_pipeline(a):
     if raw is None: sys.exit("conform stopped (see warnings): fix framing/export or pass --allow-upscale")
     T["conform_from_originals"] = time.time() - t
     t = time.time(); graded = tmpd / "graded.mp4"
-    r = subprocess.run([sys.executable, str(HERE / "color.py"), "grade", str(raw), str(graded), "--preset", P["color_preset"], "--no-qc", "--input", "rec709"], capture_output=True, text=True)
+    cut_t, acc = [], 0.0
+    for c in edl["clips"][:-1]:
+        acc += (float(c["out"]) - float(c["in"])) / float(c.get("speed", 1.0)); cut_t.append(round(acc, 3))
+    for b in edl.get("broll", []): cut_t += [round(float(b["at"]), 3), round(float(b["at"]) + float(b["dur"]), 3)]
+    r = subprocess.run([sys.executable, str(HERE / "color.py"), "grade", str(raw), str(graded), "--preset", P["color_preset"], "--no-qc", "--input", "rec709",
+                        "--cuts", ",".join(map(str, sorted(set(cut_t))))], capture_output=True, text=True)
     if r.returncode: sys.exit("grade failed: " + r.stderr[-600:])
     T["grade"] = time.time() - t
     t = time.time(); final = ws.out("exports", f"{name}.mp4")
@@ -197,8 +277,10 @@ def main():
     p = sp.add_parser("plan"); p.add_argument("--project", required=True); p.add_argument("--aroll"); p.add_argument("--emotion", default="confidence")
     p.add_argument("--platform", default="reels"); p.add_argument("--max", type=float, default=60); p.add_argument("--export", default="auto")
     p.add_argument("--no-crop", action="store_true"); p.add_argument("--keep-takes", action="store_true")
+    m = sp.add_parser("montage"); m.add_argument("--project", required=True); m.add_argument("--music", required=True); m.add_argument("--emotion", default="luxury")
+    m.add_argument("--platform", default="reels"); m.add_argument("--max", type=float, default=20); m.add_argument("--export", default="auto"); m.add_argument("--query")
     r = sp.add_parser("run"); r.add_argument("--project", required=True); r.add_argument("--plan"); r.add_argument("--allow-upscale", action="store_true")
-    a = ap.parse_args(); plan(a) if a.cmd == "plan" else run_pipeline(a)
+    a = ap.parse_args(); {"plan": plan, "montage": plan_montage, "run": run_pipeline}[a.cmd](a)
 
 
 if __name__ == "__main__":

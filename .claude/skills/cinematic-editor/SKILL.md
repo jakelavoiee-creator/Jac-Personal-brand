@@ -27,12 +27,18 @@ Full explanation, folder layout, proxy policy, RAW handling and the honest limit
 | Analyze | `footage.py analyze` (part of `all`) | shots (frame-accurate cuts), camera move, subject motion, light, shot size, duplicates, score, contact sheets |
 | Describe | **you** look at `cache/sheets/*.jpg` → `footage.py annotate notes.json` | subjects, objects, mood and location in the index |
 | Find | `footage.py search "…"` | original file + timecodes (+ the matching transcript line) |
-| Brief + plan | §2 below | `plans/brief.md`, `plans/edl.json` |
-| Conform | `conform.py edl.json --export …` | full-quality mezzanine/export from the ORIGINALS + `*.render.md` |
-| Grade | `color.py analyze/grade` (`presets/color-presets.json`) | per-shot correction, then the look; never a blind LUT |
-| Music / sound | `music.py analyze/cuts/fit`, `sfx.py`, `references/sound/` | beat grid, bed fitted to the payoff, frame-anchored SFX, −14 LUFS master |
-| Graphics / captions | `viral.py`, `hf_gfx.py`, `transitions.py` | HyperFrames overlays, word-synced captions |
-| QC | `qc.py FINAL --platform reels --plan …` | pass/warn/fail on visual, audio, color, captions and story; fix → re-render → re-QC |
+| Brief | `templates/creative-brief.md` (+ creator bible, e.g. `examples/aura-miami-bible.md`) | `plans/brief.md` |
+| Plan | `cine.py plan --emotion X` (talking head) or `cine.py montage --music T --emotion X` (music-led) | `plans/edit_plan.json` (every decision has a *why*) + `plans/edl.json`. **Review it before running.** |
+| Render → grade → master → QC → report | `cine.py run` | conform from the ORIGINALS (b-roll cutaways, tracking crop, synced audio), per-shot self-checking grade, −14 LUFS master, QC, retention map, report, stage timings |
+| Graphics / captions | `viral.py`, `hf_gfx.py`, `transitions.py` on the graded export | HyperFrames overlays, word-synced captions, product popups |
+| Inspect | `qc.py`, `retention.py --png`, `style_dna.py compare` | fix → re-render → re-QC until there are no FAILs and every WARN has a reason |
+| Learn | `report.py metrics` (real analytics only) → `report.py patterns` | the pattern library (needs ≥ 5 real data points) |
+
+Individual engines:
+- `color.py`: analyze, scopes, grade with `--input auto|hdr|apple_log` and `--cuts`, qc with `--ref`
+- `music.py`: analyze, cuts with a strategy, fit
+- `sfx.py`
+- `conform.py`: export presets; it refuses to upscale silently
 
 **Resolution vocabulary** (never mix these up):
 - original: the camera file
@@ -76,14 +82,17 @@ Full explanation, folder layout, proxy policy, RAW handling and the honest limit
 
 ## 4. Files
 - `scripts/`:
-  - `ingest.py`, `footage.py`, `conform.py`, `medialib.py`: media system
-  - `color.py`, `qc.py`, `music.py`
-  - `sfx.py`, `transitions.py`, `viral.py`, `reel.py`, `hf_gfx.py`: edit engines
+  - media: `ingest.py`, `footage.py`, `conform.py`, `medialib.py`
+  - brain: `cine.py`, `retention.py`, `style_dna.py`, `report.py`, `signals.py`
+  - engines: `color.py`, `music.py`, `qc.py`, `sfx.py`, `transitions.py`, `viral.py`, `reel.py`, `hf_gfx.py`
 - `presets/`:
-  - `delivery.json`: platform specs, with the verification status of each
-  - `color-presets.json`: 21 looks, each with every field and a "do not use when"
+  - `emotions.json` (25 emotions)
+  - `color-presets.json` (23 looks with every field)
+  - `delivery.json` (platform specs, verification status marked)
 - `references/`:
-  - `media-ingestion.md`
-  - `sound/` (8-category encyclopedia + decision tree)
-- `bin/cine`: one-word launcher
-- `install.sh`, `requirements.txt`
+  - `editing-intelligence.md`: the 24 systems, each with its status (built / guided / partial) and its procedures
+  - `emotion-engine.md`, `captions.md` (10 styles), `transitions-motion.md`, `color-grading.md`, `sound/` (8 categories)
+  - `media-ingestion.md`, `research-library.md` (sources + an honest access log)
+- `templates/`: creative brief, creator bible
+- `examples/`: the Aura Miami bible, 8 scenario tests + open weaknesses, media test report
+- `bin/cine`, `install.sh`, `requirements.txt`
