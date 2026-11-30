@@ -376,12 +376,23 @@ def cmd_grade(a):
 # ------------------------------------------------------------------ QC
 def cmd_qc(a):
     p = probe(a.src); segs = shots(a.src, p["duration"])
+    excl = getattr(a, "exclude", None) or []      # (s, e) ranges of intentional inserts (b-roll, title cards) left out of shot matching
     rows = [avg_stats([measure(f) for f in frames_at(a.src, [s + (e - s) * f for f in (0.3, 0.7)])]) for s, e in segs]
+    match_rows = [r for r, (s, e) in zip(rows, segs) if not any(s >= x0 - 0.15 and e <= x1 + 0.15 for x0, x1 in excl)] or rows
+    ref_crush = ref_clip = None
+    if getattr(a, "ref", None):
+        rp = probe(a.ref); rpre, _ = input_filter(rp, "auto")
+        rr = [avg_stats([measure(f) for f in frames_at(a.ref, [s + (e - s) * 0.5], pre=rpre)]) for s, e in shots(a.ref, rp["duration"])]
+        ref_crush = max(r["crush_pct"] for r in rr); ref_clip = max(r["clip_pct"] for r in rr)
     res = []
     def chk(ok, name, msg, sev="WARN"): res.append(("PASS" if ok else sev, name, msg))
     clip = max(r["clip_pct"] for r in rows); crush = max(r["crush_pct"] for r in rows)
-    chk(clip < 1.5, "highlights", f"max clipped {clip:.2f}% (target < 1.5% unless intentional)")
-    chk(crush < 3.0, "shadows", f"max crushed {crush:.2f}% (target < 3%: keep shadow detail)")
+    def src_note(v, rv):
+        if rv is None: return ""
+        return (f" (source already {rv:.1f}%: baked in at capture, not introduced by the grade; fix = expose brighter on set, or accept)"
+                if v <= rv + 2.0 else f" (source {rv:.1f}%: the GRADE added {v - rv:.1f} points; reduce contrast/lower blacks less)")
+    chk(clip < 1.5, "highlights", f"max clipped {clip:.2f}% (target < 1.5% unless intentional)" + (src_note(clip, ref_clip) if clip >= 1.5 else ""))
+    chk(crush < 3.0, "shadows", f"max crushed {crush:.2f}% (target < 3%: keep shadow detail)" + (src_note(crush, ref_crush) if crush >= 3.0 else ""))
     sk = [r for r in rows if "skin_angle" in r]
     if sk:
         dev = max(abs(r["skin_angle"] - SKIN_ANGLE) for r in sk); ssat = max(r["skin_sat"] for r in sk)
@@ -391,10 +402,11 @@ def cmd_qc(a):
     else:
         res.append(("INFO", "skin", "no skin detected"))
     satp = max(r["sat_p95"] for r in rows); chk(satp < 0.30, "saturation", f"p95 chroma {satp:.3f} (garish above ~0.30)")
-    y = [r["y_p50"] for r in rows]; chk(max(y) - min(y) < 0.12, "shot match (exposure)", f"median-luma spread {max(y) - min(y):.3f} across {len(rows)} shot(s)")
-    casts = [math.hypot(r.get("cast_cb", 0), r.get("cast_cr", 0)) * 100 for r in rows]
+    y = [r["y_p50"] for r in match_rows]; chk(max(y) - min(y) < 0.12, "shot match (exposure)", f"median-luma spread {max(y) - min(y):.3f} across {len(match_rows)} shot(s)"
+                                                + (f" ({len(rows) - len(match_rows)} intentional insert(s) excluded)" if len(match_rows) < len(rows) else ""))
+    casts = [math.hypot(r.get("cast_cb", 0), r.get("cast_cr", 0)) * 100 for r in match_rows]
     chk(max(casts) - min(casts) < 2.0, "shot match (white balance)", f"neutral-cast spread {max(casts) - min(casts):.2f}")
-    mid = np.mean(y); chk(0.22 < mid < 0.62, "mobile readability", f"average median luma {mid:.2f} (phones in daylight need ~0.22+; low-key looks may sit lower on purpose)")
+    mid = np.mean([r["y_p50"] for r in rows]); chk(0.22 < mid < 0.62, "mobile readability", f"average median luma {mid:.2f} (phones in daylight need ~0.22+; low-key looks may sit lower on purpose)")
     for r in res: print(f"  [{r[0]}] {r[1]}: {r[2]}")
     if getattr(a, "json", None): Path(a.json).write_text(json.dumps(res, indent=1))
     return res

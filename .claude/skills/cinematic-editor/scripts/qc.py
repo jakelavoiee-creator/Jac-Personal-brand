@@ -123,6 +123,8 @@ def story(plan, R, dur):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("src"); ap.add_argument("--plan"); ap.add_argument("--platform"); ap.add_argument("--json"); ap.add_argument("--no-color", action="store_true")
+    ap.add_argument("--ref", help="pre-grade source/conform: separates problems baked into the footage from ones the grade introduced")
+    ap.add_argument("--exclude", help="intentional inserts left out of shot matching, e.g. 4.86-6.66,11.0-13.0")
     a = ap.parse_args(); R = Report()
     prof = json.loads(DELIVERY.read_text())["profiles"].get(a.platform) if a.platform else None
     dur = visual(a.src, R, prof); audio(a.src, R, dur, prof)
@@ -132,7 +134,8 @@ def main():
         try:
             import io, contextlib
             buf = io.StringIO()
-            with contextlib.redirect_stdout(buf): res = color.cmd_qc(argparse.Namespace(src=a.src, ref=None, json=None))
+            excl = [tuple(map(float, x.split("-"))) for x in (a.exclude or "").split(",") if "-" in x]
+            with contextlib.redirect_stdout(buf): res = color.cmd_qc(argparse.Namespace(src=a.src, ref=a.ref, json=None, exclude=excl))
         except SystemExit: pass
         for sev, name, msg in res: R.add(sev, "color", name, msg)
     if a.plan:

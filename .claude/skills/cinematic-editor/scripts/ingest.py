@@ -600,7 +600,11 @@ def find_offset(cam_path, ext_path, max_shift=600):
 
 def sync_all(ws):
     auds = ws.media(where="kind='audio' and status='ok'"); cams = ws.media(where="kind='video' and status in ('ok','warn') and audio_streams>0")
+    cam_key = ",".join(sorted(c["id"] for c in cams))
     for a in auds:
+        key = f"sync:{a['id']}:{__import__('hashlib').sha1(cam_key.encode()).hexdigest()[:10]}"
+        if ws.job_done(key):
+            continue   # same recorder file against the same camera set: already measured
         found = []
         for c in cams:
             off, conf = find_offset(c["path"], a["path"])
@@ -611,6 +615,7 @@ def sync_all(ws):
             ws.log(f"  sync {a['name']} <-> {c['name']}: recorder t=0 is camera t={off:+.3f}s (confidence {conf})")
         ws.db.commit()
         if not found: ws.log(f"  sync {a['name']}: no confident match with any camera clip; treat as music/VO, not a sync source")
+        ws.mark(key, f"{len(found)} match(es)")
 
 
 # ------------------------------------------------------------------ targeted full-res frames from the original

@@ -51,6 +51,16 @@ def frame_plan(m, ex, reframe):
     tr = W / H
     if sw / sh > tr: cw, ch = int(round(sh * tr / 2) * 2), sh
     else: cw, ch = sw, int(round(sw / tr / 2) * 2)
+    if isinstance(reframe, list):   # tracking crop: [[t, x], ...] (t relative to the clip's in-point), piecewise linear
+        cx_px = [(float(t), float(x) * sw - cw / 2) for t, x in reframe]
+        clamp = lambda e: f"max(0,min({sw - cw},{e}))"
+        expr = f"{cx_px[-1][1]:.1f}"
+        for (t0, x0), (t1, x1) in reversed(list(zip(cx_px, cx_px[1:]))):
+            expr = f"if(lt(T,{t1:.3f}),{x0:.1f}+({x1 - x0:.1f})*(T-{t0:.3f})/{max(1e-3, t1 - t0):.3f},{expr})"
+        expr = f"if(lt(T,{cx_px[0][0]:.3f}),{cx_px[0][1]:.1f},{expr})"
+        cy = (sh - ch) // 2 // 2 * 2
+        return [f"crop={cw}:{ch}:'{clamp(expr)}':{cy}", f"scale={W}:{H}:flags=lanczos"], \
+               f"tracking crop {cw}x{ch} of {sw}x{sh} ({len(cx_px)} keys) -> {W}x{H} ({'UPSCALE x' if W / cw > 1.001 else 'downscale x'}{W / cw:.2f})", W / cw > 1.001
     x = {"center": 0.5, "left": 0.25, "right": 0.75}.get(reframe, None)
     if x is None:
         mm = re.match(r"x=([\d.]+)", reframe or ""); x = float(mm.group(1)) if mm else 0.5
@@ -90,6 +100,8 @@ def conform(ws, edl, out, export, dry=False, mezz_only=False, allow_upscale=Fals
         post = [f"fps={fps}", "setsar=1"]
         if ex["hdr"]: post += [f"format={ex['pix']}"]
         else: post += ["format=yuv422p10le"]
+        off = a - max(0.0, a - 3.0)
+        vf = [v.replace("T", f"(t-{off:.3f})") if v.startswith("crop=") and "if(" in v else v for v in vf]
         chain = ",".join(pre + vf + post)
         seg = tmp / f"seg{i:03d}.mov"
         mezz_codec = ["-c:v", "prores_ks", "-profile:v", "3", "-pix_fmt", "yuv422p10le"] if not ex["hdr"] else \
@@ -118,6 +130,28 @@ def conform(ws, edl, out, export, dry=False, mezz_only=False, allow_upscale=Fals
     r = run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(mezz)])
     if r.returncode: sys.exit(r.stderr)
     total = sum(s[2] for s in segs)
+    # b-roll cutaways: picture-only inserts over the timeline; the A-roll audio keeps playing underneath (L/J-cut friendly)
+    if edl.get("broll"):
+        inputs_b, chains, last = ["-i", str(mezz)], [], "[0:v]"
+        for j, b in enumerate(edl["broll"]):
+            m = resolve(ws, b["media"]); vf, note, up = frame_plan(m, ex, b.get("reframe", "center"))
+            if up and not allow_upscale: warnings.append(f"broll {j} ({m['name']}): {note}")
+            pre = (["bwdif"] if m["interlaced"] else []) + ([TONEMAP] if m["hdr"] and not ex["hdr"] else [])
+            seg = tmp / f"broll{j:03d}.mov"; d = float(b["dur"]); a0 = float(b["in"]); ps = max(0.0, a0 - 3.0)
+            rc, err = ffmpeg_progress(["ffmpeg", "-y", "-ss", f"{ps:.3f}", "-i", m["path"], "-ss", f"{a0 - ps:.3f}", "-t", f"{d:.3f}", "-map", "0:v:0",
+                                       "-vf", ",".join(pre + vf + [f"fps={fps}", "setsar=1", "format=yuv422p10le" if not ex["hdr"] else f"format={ex['pix']}"]),
+                                       "-an", "-c:v", "prores_ks", "-profile:v", "3", str(seg)], d, f"broll {j} from original {m['name']}")
+            if rc != 0: sys.exit(f"broll {j} failed: {err}")
+            at = float(b["at"]); inputs_b += ["-itsoffset", f"{at:.3f}", "-i", str(seg)]
+            chains.append(f"{last}[{j + 1}:v]overlay=eof_action=pass:enable='between(t,{at:.3f},{at + d - 0.001:.3f})'[b{j}]"); last = f"[b{j}]"
+            report.append(f"| B{j} | `{m['name']}` (b-roll, picture only) | {hms(a0)}-{hms(a0 + d)} at timeline {at:.2f}s | {m['disp_w']}x{m['disp_h']} | {ex['w']}x{ex['h']} | {note} |")
+        if warnings and not allow_upscale:
+            print("\n".join("WARNING: " + w for w in warnings)); print("Stopping: b-roll would be upscaled. Use --allow-upscale or another --export."); return None
+        mezz2 = tmp / "mezzanine_broll.mov"
+        r = run(["ffmpeg", "-y", "-v", "error", *inputs_b, "-filter_complex", ";".join(chains), "-map", last, "-map", "0:a",
+                 "-c:v", "prores_ks", "-profile:v", "3", "-pix_fmt", "yuv422p10le" if not ex["hdr"] else ex["pix"], "-c:a", "copy", "-t", f"{total:.3f}", str(mezz2)])
+        if r.returncode: sys.exit(r.stderr[-800:])
+        mezz = mezz2
     # extra audio layers (synced recorder audio, music)
     extra = edl.get("audio", [])
     out = Path(out); out = ws.out(*out.parts[-2:]) if not out.is_absolute() else out

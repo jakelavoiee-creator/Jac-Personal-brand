@@ -221,6 +221,22 @@ def people(img_path):
         return None, f"unknown ({type(e).__name__})"
 
 
+def subject_x(img_path):
+    """Horizontal centre (0..1) of the most prominent person (pose landmarks: nose, shoulders), or None."""
+    people(img_path)   # ensures the pose model is loaded
+    try:
+        import mediapipe as mp, cv2
+        im = cv2.cvtColor(cv2.imread(str(img_path)), cv2.COLOR_BGR2RGB)
+        P = _POSE.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=im)).pose_landmarks or []
+        if not P: return None
+        def span(L): ys = [l.y for l in L if l.visibility > 0.5]; return (max(ys) - min(ys)) if ys else 0
+        L = max(P, key=span)
+        xs = [L[k].x for k in (0, 11, 12) if L[k].visibility > 0.5]
+        return float(np.clip(np.median(xs), 0, 1)) if xs else None
+    except Exception:
+        return None
+
+
 def dhash(img_path):
     import cv2
     g = cv2.imread(str(img_path), cv2.IMREAD_GRAYSCALE)
