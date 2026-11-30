@@ -7,15 +7,15 @@
   python3 report.py patterns                      # what correlates with results, once there are enough real data points
 
 The report states what was done and measured. It never states or predicts views/retention. The pattern library
-(styles/patterns.jsonl) pairs each video's measured edit features with metrics the USER supplies from platform
+(~/.cine/patterns.jsonl) pairs each video's measured edit features with metrics the USER supplies from platform
 analytics. Until at least 5 videos have metrics, `patterns` says there isn't enough data instead of inventing trends.
 """
-import argparse, json, sys, time
+import argparse, json, os, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-LIB = HERE.parent / "styles" / "patterns.jsonl"
+LIB = Path(os.environ.get("CINE_HOME", Path.home() / ".cine")) / "patterns.jsonl"   # outside the skill: survives updates
 
 
 def make(a):
