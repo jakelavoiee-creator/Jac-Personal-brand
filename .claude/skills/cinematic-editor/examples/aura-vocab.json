@@ -1,0 +1,4 @@
+{"_about": "Speech-recognition fixes applied to captions: 'heard' (lowercase words) -> 'correct'. Edit in Cine Studio or in PROJECT/vocab.json.",
+ "fix": {"two creative": "Too Creative", "to creative": "Too Creative", "49 and fivers": "nine-to-fivers", "nine and fivers": "nine-to-fivers",
+         "9 to 5ers": "nine-to-fivers", "nine to fivers": "nine-to-fivers", "aura miami": "Aura Miami", "aura": "Aura", "one of none": "One of None",
+         "star born": "Starborn", "sex is cool": "Sex Is Cool", "created to create": "Created to Create"}}

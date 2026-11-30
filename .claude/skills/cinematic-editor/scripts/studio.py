@@ -73,10 +73,12 @@ def edit_job(root, jid, req):
             if req.get("mode") == "montage":
                 if not req.get("music"): raise RuntimeError("montage mode needs a music file (upload one, then pick it)")
                 cmd = [sys.executable, str(HERE / "cine.py"), "montage", "--project", str(root), "--music", req["music"], "--emotion", req["emotion"],
-                       "--platform", req["platform"], "--max", str(req.get("max", 20))]
+                       "--platform", req["platform"], "--max", str(req.get("max", 20)), "--sfx", req.get("sfx", "on"), "--instruction", req.get("instruction", "")]
             else:
                 cmd = [sys.executable, str(HERE / "cine.py"), "plan", "--project", str(root), "--emotion", req["emotion"], "--platform", req["platform"],
-                       "--max", str(req.get("max", 60))] + (["--aroll", req["aroll"]] if req.get("aroll") else []) + (["--no-crop"] if req.get("no_crop") else [])
+                       "--max", str(req.get("max", 60))] + (["--aroll", req["aroll"]] if req.get("aroll") else []) + (["--no-crop"] if req.get("no_crop") else []) + (["--keep-takes"] if req.get("keep_takes") else []) + \
+                      ["--captions", req.get("captions", "keywords"), "--caption-style", req.get("caption_style", "auto"), "--sfx", req.get("sfx", "on"),
+                       "--music", req.get("music") or "auto", "--instruction", req.get("instruction", "")]
             log_to(buf, "planning…"); rc = run_streamed(cmd, buf, env=env)
             if rc == 0:
                 log_to(buf, "rendering from the originals, grading, mastering, QC…")
@@ -173,6 +175,7 @@ class H(BaseHTTPRequestHandler):
                 return self.js(dict(project=str(ws.root), media_dir=str(ws.root / "media"), free=du.free, free_h=human(du.free),
                                     machine=dict(cpu=env.get("cpu"), cores=env.get("cores"), ram_gb=env.get("ram_gb"), gpu=env.get("gpu"),
                                                  hw_encoders=env.get("hw_encoders"), checked=bool(env)),
+                                    vocab="\n".join(f"{k} => {v}" for k, v in (json.loads((ws.root / "vocab.json").read_text(encoding="utf-8")).get("fix", {}) if (ws.root / "vocab.json").exists() else {}).items()),
                                     claude_cli=bool(shutil.which("claude")), ingest=ing, clips=clip_rows(ws),
                                     emotions=list(json.loads((SKILL / "presets/emotions.json").read_text())["emotions"]),
                                     exports=[dict(name=p.name, size_h=human(p.stat().st_size)) for p in sorted((ws.root / "exports").glob("*.mp4"), key=lambda p: -p.stat().st_mtime)]))
@@ -225,6 +228,14 @@ class H(BaseHTTPRequestHandler):
                 with LOCK: STATE["jobs"][jid] = dict(id=jid, status="running", created=time.time(), request=b, log=[], output=None, report=None, qc=None)
                 threading.Thread(target=edit_job, args=(root, jid, b), daemon=True).start()
                 return self.js(dict(id=jid))
+            if path == "/api/vocab":
+                b = self.body(); fix = {}
+                for line in (b.get("text") or "").splitlines():
+                    if "=>" in line:
+                        k, v = line.split("=>", 1)
+                        if k.strip() and v.strip(): fix[k.strip().lower()] = v.strip()
+                (root / "vocab.json").write_text(json.dumps(dict(fix=fix), indent=1), encoding="utf-8")
+                return self.js(dict(ok=True, count=len(fix)))
             if path == "/api/ingest":
                 with LOCK: STATE["ingest"].update(pending=True, last_upload=0)
                 return self.js(dict(ok=True))
@@ -262,6 +273,8 @@ def main():
     ap.add_argument("--host", default="127.0.0.1"); ap.add_argument("--no-browser", action="store_true")
     a = ap.parse_args()
     ws = Workspace(a.project); (ws.root / "media").mkdir(exist_ok=True); (ws.root / "uploads").mkdir(exist_ok=True)
+    if not (ws.root / "vocab.json").exists() and (SKILL / "examples/aura-vocab.json").exists():
+        shutil.copy(SKILL / "examples/aura-vocab.json", ws.root / "vocab.json")   # brand spellings for captions (editable on the page)
     if not ws.env():   # verify tools/hardware once per project, in the background
         threading.Thread(target=lambda: subprocess.run([sys.executable, str(HERE / "ingest.py"), "doctor", "--project", str(ws.root)], capture_output=True), daemon=True).start()
     if any((ws.root / "media").iterdir()): STATE["ingest"].update(pending=True)   # catch up on files already there

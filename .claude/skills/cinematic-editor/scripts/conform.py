@@ -78,9 +78,18 @@ def conform(ws, edl, out, export, dry=False, mezz_only=False, allow_upscale=Fals
     for i, c in enumerate(edl["clips"]):
         m = resolve(ws, c["media"]); a, b = float(c["in"]), float(c["out"]); sp = float(c.get("speed", 1.0))
         if b > (m["duration"] or 0) + 0.05: sys.exit(f"clip {i}: out {b} beyond {m['name']} duration {m['duration']:.2f}")
-        vf, note, up = frame_plan(m, ex, c.get("reframe", "center"))
-        notes = [note]
-        if up:
+        m_eff = dict(m); precrop = []
+        if c.get("precrop"):   # black bars baked into the footage: remove them first (display coordinates)
+            pw, ph, px, py = (int(v) for v in c["precrop"].split(":")); precrop = [f"crop={pw}:{ph}:{px}:{py}"]; m_eff["disp_w"], m_eff["disp_h"] = pw, ph
+        vf, note, up = frame_plan(m_eff, ex, c.get("reframe", "center"))
+        vf = precrop + vf
+        if up and c.get("upscale_ok"): note += " (source smaller than the export: unavoidable, accepted by the plan)"
+        notes = [note] + ([f"removed baked-in bars -> {c['precrop']}"] if precrop else [])
+        pz = float(c.get("punch", 1.0))
+        if pz > 1.001:   # punch-in on the output frame (hides jump cuts); keeps headroom by anchoring a little above centre
+            vf += [f"crop=trunc(iw/{pz}/2)*2:trunc(ih/{pz}/2)*2:(iw-iw/{pz})/2:(ih-ih/{pz})*0.35", f"scale={ex['w']}:{ex['h']}:flags=lanczos"]
+            notes.append(f"punch-in x{pz:.2f}")
+        if up and not c.get("upscale_ok"):
             warnings.append(f"clip {i} ({m['name']}): {note}. Reaching {ex['w']}x{ex['h']} needs upscaling; "
                             f"choose a 1080 export for native sharpness, or pass --allow-upscale.")
         pre = []

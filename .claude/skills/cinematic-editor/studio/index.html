@@ -83,11 +83,17 @@ video{width:100%;border-radius:10px;background:#000;max-height:520px;margin-top:
       <div><label>Type of edit</label><select id="mode"><option value="talk">Talking / story (speech-led)</option><option value="montage">Montage (music-led)</option></select></div>
       <div><label>Max length (s)</label><input type="number" id="max" value="45" min="5" max="600"></div>
       <div><label>Main clip (A-roll)</label><select id="aroll"><option value="">auto: clip with most speech</option></select></div>
-      <div><label>Music (montage)</label><select id="music"><option value="">none</option></select></div>
+      <div><label>Music (bed or montage)</label><select id="music"><option value="">auto: a music file you uploaded</option></select></div>
+      <div><label>Captions</label><select id="caps"><option value="keywords">Keywords only (pop-ups)</option><option value="full">Full captions</option><option value="none">No captions</option></select></div>
+      <div><label>Caption style</label><select id="capstyle"><option value="auto">Auto (from the feeling)</option><option value="punch">Punch (bold, Hormozi-style)</option><option value="luxe">Luxe (italic serif)</option><option value="clean">Clean subtitle</option></select></div>
+      <div><label>Sound design</label><select id="sfx"><option value="on">On (whooshes, pops, riser + impact)</option><option value="off">Off</option></select></div>
     </div>
     <label>Editor</label>
     <select id="engine"><option value="pipeline">Built-in pipeline (plan → render from originals → grade → master → QC)</option><option value="claude">Claude Code + Cinematic Editor skill (reads your instruction)</option></select>
+    <div class="check"><input type="checkbox" id="keeptakes"><span>Keep bloopers / every take (otherwise only the last clean take of a restarted line)</span></div>
     <div class="check"><input type="checkbox" id="nocrop"><span>Don't crop (keep the original framing)</span></div>
+    <label>Spell these right in captions (heard => correct, one per line)</label>
+    <textarea id="vocab" style="min-height:70px;font-size:12px"></textarea>
     <div class="check"><input type="checkbox" id="upscale"><span>Allow upscaling if a crop needs it (otherwise it stops and tells you)</span></div>
     <div class="row" style="margin-top:14px"><button class="primary" id="editbtn" type="button">Create edit</button><span class="small" id="editnote"></span></div>
     <div id="jobs"></div>
@@ -178,6 +184,7 @@ async function refresh(){
   $('#claude').textContent=state.claude_cli?'Claude Code CLI ✓':'Claude CLI not found (built-in pipeline only)'; $('#claude').className='pill '+(state.claude_cli?'ok':'warn');
   const ing=state.ingest; $('#ingeststat').textContent=ing.status==='running'?'analyzing… ':ing.status==='done'?'analysis up to date ':ing.status==='idle'?'':ing.status;
   $('#inglog').textContent=ing.log.join('\n');
+  if(!$('#vocab').dataset.loaded){$('#vocab').value=state.vocab||'';$('#vocab').dataset.loaded=1}
   const emo=$('#emo'); if(!emo.options.length){state.emotions.forEach(e=>emo.add(new Option(e,e))); emo.value='confidence'}
   const ar=$('#aroll'),mu=$('#music'); const keepA=ar.value,keepM=mu.value;
   ar.length=1; mu.length=1; state.clips.filter(c=>c.kind==='video'&&c.stage!=='error').forEach(c=>ar.add(new Option(c.name,c.name)));
@@ -201,7 +208,8 @@ $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')$('#go').click()});
 $('#editbtn').onclick=async()=>{
   if(!state||!state.clips.some(c=>c.stage==='ready')){$('#editnote').textContent='wait until at least one clip is ready';return}
   const req={instruction:$('#instr').value,emotion:$('#emo').value,platform:$('#plat').value,mode:$('#mode').value,max:+$('#max').value,aroll:$('#aroll').value,
-    music:$('#music').value,engine:$('#engine').value,no_crop:$('#nocrop').checked,allow_upscale:$('#upscale').checked};
+    music:$('#music').value,captions:$('#caps').value,caption_style:$('#capstyle').value,sfx:$('#sfx').value,keep_takes:$('#keeptakes').checked,engine:$('#engine').value,no_crop:$('#nocrop').checked,allow_upscale:$('#upscale').checked};
+  await api('/api/vocab',{method:'POST',body:JSON.stringify({text:$('#vocab').value})});
   const r=await api('/api/edit',{method:'POST',body:JSON.stringify(req)}); $('#editnote').textContent='job '+r.id+' started'; pollJobs()};
 async function pollJobs(){const J=await api('/api/jobs').catch(()=>({}));const ks=Object.keys(J).filter(k=>!k.startsWith('_')).reverse();
   $('#jobs').innerHTML=ks.map(k=>{const j=J[k];return `<div class="card" style="display:block"><div class="row"><b class="grow">Edit ${k} · ${esc(j.request.emotion)} · ${esc(j.engine||'')}</b><span class="st ${j.status==='done'?'ok':j.status==='running'?'':'err'}">${esc(j.status)}</span></div>

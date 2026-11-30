@@ -25,6 +25,8 @@ if errorlevel 1 (
 set "PATH=%PATH%;%LOCALAPPDATA%\Microsoft\WinGet\Links"
 
 :run
+rem Always refresh the installed copy from this download, so a newer download takes effect immediately
+if /I not "%~dp0"=="%DEST%\" robocopy "%~dp0." "%DEST%" /MIR /XD __pycache__ styles /NFL /NDL /NJH /NJS /NP >nul
 curl -s http://localhost:8765/api/state >nul 2>nul && (
   start "" http://localhost:8765/
   exit /b 0

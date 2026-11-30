@@ -72,7 +72,8 @@ def plan(a):
     words = [dict(r) for r in ws.db.execute("select s,e,w from words where media_id=? order by s", (ar["id"],))]
     segs = [dict(r) for r in ws.db.execute("select s,e,text from segments where media_id=? order by s", (ar["id"],))]
     if not words: sys.exit(f"{ar['name']} has no transcript; run ingest.py audio first")
-    kept = segs if a.keep_takes else drop_retakes(segs)
+    keep = a.keep_takes or bool(re.search(r"blooper|keep (the )?(takes|mistakes|outtakes)|personality", (a.instruction or "").lower()))
+    kept = segs if keep else drop_retakes(segs)
     dropped = [s for s in segs if s not in kept]
     lo = em["asl"][0]
     gap = 0.30 if lo <= 1.0 else 0.45 if lo <= 2.0 else 0.65 if lo <= 3.0 else 0.95   # slow emotions keep breaths and pauses
@@ -80,11 +81,39 @@ def plan(a):
     total = sum(r["e"] - r["s"] for r in runs)
     # export + framing
     vertical = a.platform in ("reels", "tiktok", "shorts", "universal_vertical")
+    # 1) baked-in black bars (a vertical video inside a landscape frame, letterboxing): detect and remove them first
+    precrop, cw_, ch_ = None, ar["disp_w"], ar["disp_h"]
+    cd = run(["ffmpeg", "-v", "info", "-ss", f"{(ar['duration'] or 4) * 0.4:.2f}", "-i", ar["path"], "-t", "4", "-vf", "cropdetect=24:2:0", "-an", "-f", "null", "-"]).stderr
+    m_ = re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", cd)
+    if m_:
+        w_, h_, x_, y_ = map(int, m_[-1])
+        if w_ * h_ < 0.93 * cw_ * ch_ and w_ > 64 and h_ > 64:
+            precrop, cw_, ch_ = f"{w_}:{h_}:{x_}:{y_}", w_, h_
+    content_vertical = ch_ > cw_
+    # 2) never crop footage that is already framed for the target; "don't crop" keeps the footage's own orientation
+    if a.no_crop and a.export == "auto": vertical = content_vertical
+    auto_keep = False
+    if vertical and cw_ > ch_ and a.export == "auto" and not a.no_crop and (ch_ * 9 / 16) < 1080 / 1.5:
+        # a vertical crop of this footage would be blown up > 1.5x: keep the original framing instead of destroying it
+        vertical, auto_keep = False, True
     exp = a.export if a.export != "auto" else ("1080_vertical" if vertical else "1080_landscape")
-    src_landscape = ar["disp_w"] > ar["disp_h"]
-    reframe = "fit" if a.no_crop else "center"
-    why_frame = "creator rule: don't crop" if a.no_crop else ("subject-aware crop (person centre per piece, from pose)" if vertical and src_landscape else "full frame")
-    if vertical and src_landscape and not a.no_crop:
+    target_ar = 9 / 16 if exp.endswith("vertical") else 16 / 9
+    already = abs((cw_ / ch_) - target_ar) / target_ar < 0.12
+    src_landscape = cw_ > ch_
+    reframe = "fit" if (a.no_crop or already or auto_keep) else "center"
+    why_frame = ("creator rule: don't crop (export follows the footage's orientation)" if a.no_crop else
+                 f"kept the original framing: a 9:16 crop of {cw_}x{ch_} would be only {ch_ * 9 / 16:.0f}px wide (blown up {1080 / (ch_ * 9 / 16):.1f}x). "
+                 "Upload the 4K original or vertical footage for a sharp vertical edit" if auto_keep else
+                 "footage is already framed for this format: no crop" if already else
+                 "subject-aware crop (person centre per piece, from pose)" if vertical and src_landscape else "full frame")
+    ex_w, ex_h = (1080, 1920) if exp.endswith("vertical") else (1920, 1080)
+    if exp.startswith("4k"): ex_w, ex_h = ex_w * 2, ex_h * 2
+    small_source = (reframe == "fit") and min(ex_w / cw_, ex_h / ch_) > 1.001   # no native option exists: the source itself is smaller
+    if small_source:
+        why_frame += (f"; source is only {cw_}x{ch_}: the {ex_w}x{ex_h} export upscales it x{min(ex_w / cw_, ex_h / ch_):.1f} (platforms want >= 720p). "
+                      "Upload the camera original for a sharper result")
+    if precrop: why_frame += f"; removed baked-in black bars ({ar['disp_w']}x{ar['disp_h']} -> {cw_}x{ch_})"
+    if vertical and src_landscape and not (a.no_crop or already or auto_keep):
         crop_w = ar["disp_h"] * 9 / 16
         if crop_w < 1080:
             why_frame += f"; WARNING: a 9:16 crop of {ar['disp_w']}x{ar['disp_h']} is only {crop_w:.0f}px wide -> upscale to 1080. Shoot 4K or vertical, or use --no-crop"
@@ -96,7 +125,7 @@ def plan(a):
     for r in runs:
         d = r["e"] - r["s"]
         rf = reframe
-        if reframe == "center" and src_landscape and vertical:   # subject-aware crop: follow the person, not the frame centre
+        if reframe == "center" and src_landscape and vertical and not precrop:   # subject-aware crop: follow the person, not the frame centre
             n = max(3, min(30, int(d) + 1)); pts = []
             for k in range(n):
                 tt = r["s"] + 0.15 + (d - 0.3) * k / (n - 1)
@@ -109,7 +138,11 @@ def plan(a):
                 for i in range(1, len(xs)): xs[i] = xs[i - 1] + np.clip(xs[i] - xs[i - 1], -0.06, 0.06)                         # <= 6% of width per sample: no whip
                 rf = [[t_, round(float(x), 3)] for (t_, _), x in zip(pts, xs)]
             elif pts: rf = f"x={float(np.median([x for _, x in pts])):.3f}"
-        edl_clips.append(dict(media=ar["id"], **{"in": r["s"], "out": r["e"]}, reframe=rf))
+        clip = dict(media=ar["id"], **{"in": r["s"], "out": r["e"]}, reframe=rf)
+        if small_source: clip["upscale_ok"] = True
+        if precrop: clip["precrop"] = precrop
+        if em["asl"][0] < 3 and len(edl_clips) % 2 == 1: clip["punch"] = 1.12   # alternate punch-ins hide the jump cuts
+        edl_clips.append(clip)
         if d > asl_max * 1.5:
             kw = " ".join(w for w in tokens(r["text"]) if w not in STOP and len(w) > 3)
             res = footage.search(ws, kw, k=12)["results"] if kw else []
@@ -131,7 +164,8 @@ def plan(a):
     plan = dict(name=f"{Path(ar['name']).stem}_{a.emotion}", emotion=a.emotion, platform=a.platform, export=exp,
                 structure="hook -> stakes -> proof -> payoff -> CTA (offer/education default; edit if the story differs)",
                 aroll=ar["name"], duration=round(total, 2), max_duration=a.max,
-                decisions=[dict(what=f"keep the last take of restarted lines; dropped {len(dropped)} segment(s)", why="bloopers/false starts end with the clean take",
+                decisions=[dict(what=("kept every take (bloopers open the video)" if keep else f"keep the last take of restarted lines; dropped {len(dropped)} segment(s)"),
+                                why="instruction asks for bloopers/personality" if keep else "bloopers/false starts end with the clean take",
                                 dropped=[s["text"][:60] for s in dropped]),
                            dict(what=f"tighten pauses > {gap:.2f} s, remove fillers -> {len(runs)} piece(s), {total:.1f}s", why=f"{a.emotion}: ASL {em['asl']}s; {em['silence']}"),
                            dict(what=f"{len(broll)} b-roll cutaway(s)", why="sentences longer than 1.5x the ASL ceiling get a picture change; face kept on each sentence start"),
@@ -140,7 +174,8 @@ def plan(a):
                            dict(what=f"captions: style {em['captions']}", why="emotion engine; per-sentence upgrades only on hook/number/payoff"),
                            dict(what=f"music: {em['music']}", why="music brief; fit with music.py fit --payoff"),
                            dict(what=f"silence: {em['silence']}", why="restraint: 1-3 silences per video")],
-                color_preset=preset, caption_style=em["captions"][0], music=em["music"], transitions=em["transitions"])
+                color_preset=preset, caption_style=em["captions"][0], music=em["music"], transitions=em["transitions"],
+                finish=dict(captions=a.captions, style=a.caption_style, sfx=a.sfx, music=a.music, instruction=a.instruction))
     if a.max and total > a.max: plan["decisions"].append(dict(what=f"OVER LENGTH: {total:.1f}s > {a.max}s", why="choose which lines to cut; the planner never drops content silently"))
     edl = dict(timeline=dict(fps=30), clips=edl_clips, broll=broll)
     ws.out("plans", "edit_plan.json").write_text(json.dumps(plan, indent=1)); ws.out("plans", "edl.json").write_text(json.dumps(edl, indent=1))
@@ -214,7 +249,8 @@ def plan_montage(a):
                            dict(what=f"{len(clips)} shots on the {strategy} grid (slots >= {lo}s)", why=f"{a.emotion} ASL {em['asl']}s"),
                            dict(what=f"opener #{opener['id']}, closer #{closer['id']}", why="strongest image first (hook), second strongest last (resolve/loop)"),
                            dict(what=f"grade: {preset}", why=why_p), dict(what="no captions (no speech)", why="type only for a claim/CTA if the brief has one")],
-                color_preset=preset, caption_style=None, music=em["music"], transitions=em["transitions"])
+                color_preset=preset, caption_style=None, music=em["music"], transitions=em["transitions"],
+                finish=dict(captions="none", style="auto", sfx=getattr(a, "sfx", "on"), music="none", instruction=getattr(a, "instruction", "")))
     ws.out("plans", "edit_plan.json").write_text(json.dumps(plan, indent=1)); ws.out("plans", "edl.json").write_text(json.dumps(edl, indent=1))
     print(f"montage plan: {len(clips)} shots, {target:.1f}s on {mt['name']} ({M['bpm']} BPM, {strategy}), grade {preset}")
     for d_ in plan["decisions"]: print(f"  - {d_['what']}  [{d_['why']}]")
@@ -244,6 +280,20 @@ def run_pipeline(a):
                         "--cuts", ",".join(map(str, sorted(set(cut_t))))], capture_output=True, text=True)
     if r.returncode: sys.exit("grade failed: " + r.stderr[-600:])
     T["grade"] = time.time() - t
+    # creative finishing: captions, sound design, music (FFmpeg + Python only: same on every OS)
+    t = time.time()
+    import finish as fin
+    fx = P.get("finish", {})
+    finished = tmpd / "finished.mov"
+    rep = fin.finish(ws, graded, finished, P, edl, captions=fx.get("captions", "keywords"), style=fx.get("style", "auto"),
+                     sfx=fx.get("sfx", "on"), music=fx.get("music", "auto"), instruction=fx.get("instruction", ""))
+    P["finish_report"] = rep
+    (ws.root / "plans/edit_plan.json").write_text(json.dumps(P, indent=1))
+    print(f"finish: {len(rep['cards'])} caption card(s) [{rep['captions']}/{rep['style']}], {len(rep['sfx'])} sound(s): "
+          + ", ".join(f"{e['kind']}@{e['at']:.2f}s" for e in rep["sfx"][:12]) + (f"; music {rep['music']['file']}" if rep.get("music") else "; no music file in the project"))
+    for c in rep["cards"]: print(f"   caption {c['s']:6.2f}-{c['e']:6.2f}s  {c['text']}")
+    graded = finished
+    T["captions_sound_music"] = time.time() - t
     t = time.time(); final = ws.out("exports", f"{name}.mp4")
     dur_g = float(run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(graded)]).stdout)
     meas = subprocess.run(["ffmpeg", "-v", "info", "-i", str(graded), "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
@@ -255,9 +305,10 @@ def run_pipeline(a):
     T["loudness_master"] = time.time() - t
     t = time.time()
     plat = P.get("platform") if P.get("platform") in json.loads((HERE.parent / "presets/delivery.json").read_text())["profiles"] else None
+    if "landscape" in P.get("export", ""): plat = "youtube_landscape"   # judge a 16:9 export by 16:9 rules
     excl = ",".join(f"{b['at']}-{b['at'] + b['dur']}" for b in edl.get("broll", []))
     q = subprocess.run([sys.executable, str(HERE / "qc.py"), str(final), *(["--platform", plat] if plat else []), "--ref", str(raw),
-                        *(["--exclude", excl] if excl else []), "--json", str(final) + ".qc.json"], capture_output=True, text=True)
+                        *(["--exclude", excl] if excl else []), "--plan", str(ws.root / "plans/edit_plan.json"), "--json", str(final) + ".qc.json"], capture_output=True, text=True)
     T["qc"] = time.time() - t
     print("\n".join(l for l in q.stdout.splitlines() if l.startswith("[FAIL]") or l.startswith("[WARN]") or l.startswith("QC:")))
     (tmpd / "timings.json").write_text(json.dumps(T))
@@ -277,8 +328,12 @@ def main():
     p = sp.add_parser("plan"); p.add_argument("--project", required=True); p.add_argument("--aroll"); p.add_argument("--emotion", default="confidence")
     p.add_argument("--platform", default="reels"); p.add_argument("--max", type=float, default=60); p.add_argument("--export", default="auto")
     p.add_argument("--no-crop", action="store_true"); p.add_argument("--keep-takes", action="store_true")
+    for x in (p,):
+        x.add_argument("--captions", default="keywords", choices=["keywords", "full", "none"]); x.add_argument("--caption-style", default="auto", choices=["auto", "punch", "luxe", "clean"])
+        x.add_argument("--sfx", default="on", choices=["on", "off"]); x.add_argument("--music", default="auto"); x.add_argument("--instruction", default="")
     m = sp.add_parser("montage"); m.add_argument("--project", required=True); m.add_argument("--music", required=True); m.add_argument("--emotion", default="luxury")
     m.add_argument("--platform", default="reels"); m.add_argument("--max", type=float, default=20); m.add_argument("--export", default="auto"); m.add_argument("--query")
+    m.add_argument("--sfx", default="on", choices=["on", "off"]); m.add_argument("--instruction", default="")
     r = sp.add_parser("run"); r.add_argument("--project", required=True); r.add_argument("--plan"); r.add_argument("--allow-upscale", action="store_true")
     a = ap.parse_args(); {"plan": plan, "montage": plan_montage, "run": run_pipeline}[a.cmd](a)
 
