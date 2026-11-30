@@ -1,0 +1,869 @@
+{
+ "_about": "Font library. Use the 'family' value as the font name (ASS Fontname / CSS font-family).",
+ "fonts": [
+  {
+   "family": "Anton",
+   "base": "Anton",
+   "file": "lib/Anton.ttf",
+   "category": "display",
+   "use": "tall condensed punch: hooks, numbers, MrBeast-style titles",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Bebas Neue",
+   "base": "Bebas Neue",
+   "file": "lib/BebasNeue.ttf",
+   "category": "display",
+   "use": "clean condensed caps: titles, lower thirds, sport/fashion",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Archivo Black",
+   "base": "Archivo Black",
+   "file": "lib/ArchivoBlack.ttf",
+   "category": "display",
+   "use": "heavy grotesk: keyword captions, offers",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Oswald Medium",
+   "base": "Oswald",
+   "file": "lib/OswaldMedium.ttf",
+   "category": "display",
+   "use": "condensed sans: news/doc style, stats",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Oswald Bold",
+   "base": "Oswald",
+   "file": "lib/OswaldBold.ttf",
+   "category": "display",
+   "use": "condensed sans: news/doc style, stats",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "League Gothic Regular",
+   "base": "League Gothic",
+   "file": "lib/LeagueGothicRegular.ttf",
+   "category": "display",
+   "use": "very condensed: big stacked kinetic type",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Bangers",
+   "base": "Bangers",
+   "file": "lib/Bangers.ttf",
+   "category": "display",
+   "use": "comic punch: playful/meme edits",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Staatliches",
+   "base": "Staatliches",
+   "file": "lib/Staatliches.ttf",
+   "category": "display",
+   "use": "stencil-ish caps: streetwear, hype",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Teko SemiBold",
+   "base": "Teko",
+   "file": "lib/TekoSemiBold.ttf",
+   "category": "display",
+   "use": "squared condensed: gaming, sport, tech",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Teko Bold",
+   "base": "Teko",
+   "file": "lib/TekoBold.ttf",
+   "category": "display",
+   "use": "squared condensed: gaming, sport, tech",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Big Shoulders Display ExtraBold",
+   "base": "Big Shoulders Display",
+   "file": "lib/BigShouldersDisplayExtraBold.ttf",
+   "category": "display",
+   "use": "urban condensed: streetwear drops",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Big Shoulders Display Black",
+   "base": "Big Shoulders Display",
+   "file": "lib/BigShouldersDisplayBlack.ttf",
+   "category": "display",
+   "use": "urban condensed: streetwear drops",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Barlow Condensed Black",
+   "base": "Barlow Condensed",
+   "file": "lib/BarlowCondensedBlack.ttf",
+   "category": "display",
+   "use": "condensed workhorse: stats, labels",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Barlow Condensed Bold",
+   "base": "Barlow Condensed",
+   "file": "lib/BarlowCondensedBold.ttf",
+   "category": "display",
+   "use": "condensed workhorse: stats, labels",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Righteous",
+   "base": "Righteous",
+   "file": "lib/Righteous.ttf",
+   "category": "display",
+   "use": "retro rounded display: 70s/vintage",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Rubik Bold",
+   "base": "Rubik",
+   "file": "lib/RubikBold.ttf",
+   "category": "display",
+   "use": "rounded heavy: friendly hooks, UI",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Rubik Black",
+   "base": "Rubik",
+   "file": "lib/RubikBlack.ttf",
+   "category": "display",
+   "use": "rounded heavy: friendly hooks, UI",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Montserrat Medium",
+   "base": "Montserrat",
+   "file": "lib/MontserratMedium.ttf",
+   "category": "sans",
+   "use": "the default viral caption font (Hormozi/podcast clips)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Montserrat Bold",
+   "base": "Montserrat",
+   "file": "lib/MontserratBold.ttf",
+   "category": "sans",
+   "use": "the default viral caption font (Hormozi/podcast clips)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Montserrat ExtraBold",
+   "base": "Montserrat",
+   "file": "lib/MontserratExtraBold.ttf",
+   "category": "sans",
+   "use": "the default viral caption font (Hormozi/podcast clips)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Montserrat Black",
+   "base": "Montserrat",
+   "file": "lib/MontserratBlack.ttf",
+   "category": "sans",
+   "use": "the default viral caption font (Hormozi/podcast clips)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Montserrat Medium Italic",
+   "base": "Montserrat",
+   "file": "lib/MontserratMediumItalic.ttf",
+   "category": "sans",
+   "use": "the default viral caption font (Hormozi/podcast clips)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Montserrat Bold Italic",
+   "base": "Montserrat",
+   "file": "lib/MontserratBoldItalic.ttf",
+   "category": "sans",
+   "use": "the default viral caption font (Hormozi/podcast clips)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Montserrat ExtraBold Italic",
+   "base": "Montserrat",
+   "file": "lib/MontserratExtraBoldItalic.ttf",
+   "category": "sans",
+   "use": "the default viral caption font (Hormozi/podcast clips)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Montserrat Black Italic",
+   "base": "Montserrat",
+   "file": "lib/MontserratBlackItalic.ttf",
+   "category": "sans",
+   "use": "the default viral caption font (Hormozi/podcast clips)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Poppins Medium",
+   "base": "Poppins",
+   "file": "lib/PoppinsMedium.ttf",
+   "category": "sans",
+   "use": "geometric rounded captions: lifestyle, creators",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Poppins SemiBold",
+   "base": "Poppins",
+   "file": "lib/PoppinsSemiBold.ttf",
+   "category": "sans",
+   "use": "geometric rounded captions: lifestyle, creators",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Poppins Bold",
+   "base": "Poppins",
+   "file": "lib/PoppinsBold.ttf",
+   "category": "sans",
+   "use": "geometric rounded captions: lifestyle, creators",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Poppins ExtraBold",
+   "base": "Poppins",
+   "file": "lib/PoppinsExtraBold.ttf",
+   "category": "sans",
+   "use": "geometric rounded captions: lifestyle, creators",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Poppins Black",
+   "base": "Poppins",
+   "file": "lib/PoppinsBlack.ttf",
+   "category": "sans",
+   "use": "geometric rounded captions: lifestyle, creators",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Inter Regular",
+   "base": "Inter",
+   "file": "lib/InterRegular.ttf",
+   "category": "sans",
+   "use": "neutral UI/minimal captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Inter SemiBold",
+   "base": "Inter",
+   "file": "lib/InterSemiBold.ttf",
+   "category": "sans",
+   "use": "neutral UI/minimal captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Inter ExtraBold",
+   "base": "Inter",
+   "file": "lib/InterExtraBold.ttf",
+   "category": "sans",
+   "use": "neutral UI/minimal captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Inter Black",
+   "base": "Inter",
+   "file": "lib/InterBlack.ttf",
+   "category": "sans",
+   "use": "neutral UI/minimal captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "DM Sans Medium",
+   "base": "DM Sans",
+   "file": "lib/DMSansMedium.ttf",
+   "category": "sans",
+   "use": "soft geometric: clean modern brands",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "DM Sans Bold",
+   "base": "DM Sans",
+   "file": "lib/DMSansBold.ttf",
+   "category": "sans",
+   "use": "soft geometric: clean modern brands",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "DM Sans Black",
+   "base": "DM Sans",
+   "file": "lib/DMSansBlack.ttf",
+   "category": "sans",
+   "use": "soft geometric: clean modern brands",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Manrope SemiBold",
+   "base": "Manrope",
+   "file": "lib/ManropeSemiBold.ttf",
+   "category": "sans",
+   "use": "premium tech/minimal",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Manrope ExtraBold",
+   "base": "Manrope",
+   "file": "lib/ManropeExtraBold.ttf",
+   "category": "sans",
+   "use": "premium tech/minimal",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Outfit Medium",
+   "base": "Outfit",
+   "file": "lib/OutfitMedium.ttf",
+   "category": "sans",
+   "use": "modern geometric: lifestyle captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Outfit ExtraBold",
+   "base": "Outfit",
+   "file": "lib/OutfitExtraBold.ttf",
+   "category": "sans",
+   "use": "modern geometric: lifestyle captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Plus Jakarta Sans SemiBold",
+   "base": "Plus Jakarta Sans",
+   "file": "lib/PlusJakartaSansSemiBold.ttf",
+   "category": "sans",
+   "use": "startup/brand captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Plus Jakarta Sans ExtraBold",
+   "base": "Plus Jakarta Sans",
+   "file": "lib/PlusJakartaSansExtraBold.ttf",
+   "category": "sans",
+   "use": "startup/brand captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Figtree SemiBold",
+   "base": "Figtree",
+   "file": "lib/FigtreeSemiBold.ttf",
+   "category": "sans",
+   "use": "friendly clean captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Figtree Black",
+   "base": "Figtree",
+   "file": "lib/FigtreeBlack.ttf",
+   "category": "sans",
+   "use": "friendly clean captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Lexend Medium",
+   "base": "Lexend",
+   "file": "lib/LexendMedium.ttf",
+   "category": "sans",
+   "use": "maximum readability (education, accessibility)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Lexend ExtraBold",
+   "base": "Lexend",
+   "file": "lib/LexendExtraBold.ttf",
+   "category": "sans",
+   "use": "maximum readability (education, accessibility)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Urbanist SemiBold",
+   "base": "Urbanist",
+   "file": "lib/UrbanistSemiBold.ttf",
+   "category": "sans",
+   "use": "fashion/minimal",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Urbanist Black",
+   "base": "Urbanist",
+   "file": "lib/UrbanistBlack.ttf",
+   "category": "sans",
+   "use": "fashion/minimal",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Space Grotesk Medium",
+   "base": "Space Grotesk",
+   "file": "lib/SpaceGroteskMedium.ttf",
+   "category": "sans",
+   "use": "tech, AI, futuristic",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Space Grotesk Bold",
+   "base": "Space Grotesk",
+   "file": "lib/SpaceGroteskBold.ttf",
+   "category": "sans",
+   "use": "tech, AI, futuristic",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Sora SemiBold",
+   "base": "Sora",
+   "file": "lib/SoraSemiBold.ttf",
+   "category": "sans",
+   "use": "crypto/tech brands",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Sora ExtraBold",
+   "base": "Sora",
+   "file": "lib/SoraExtraBold.ttf",
+   "category": "sans",
+   "use": "crypto/tech brands",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Syne Bold",
+   "base": "Syne",
+   "file": "lib/SyneBold.ttf",
+   "category": "sans",
+   "use": "art-gallery/editorial wide",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Syne ExtraBold",
+   "base": "Syne",
+   "file": "lib/SyneExtraBold.ttf",
+   "category": "sans",
+   "use": "art-gallery/editorial wide",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Work Sans Medium",
+   "base": "Work Sans",
+   "file": "lib/WorkSansMedium.ttf",
+   "category": "sans",
+   "use": "neutral doc subtitles",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Work Sans ExtraBold",
+   "base": "Work Sans",
+   "file": "lib/WorkSansExtraBold.ttf",
+   "category": "sans",
+   "use": "neutral doc subtitles",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Raleway Medium",
+   "base": "Raleway",
+   "file": "lib/RalewayMedium.ttf",
+   "category": "sans",
+   "use": "elegant thin-to-heavy sans",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Raleway ExtraBold",
+   "base": "Raleway",
+   "file": "lib/RalewayExtraBold.ttf",
+   "category": "sans",
+   "use": "elegant thin-to-heavy sans",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Nunito Bold",
+   "base": "Nunito",
+   "file": "lib/NunitoBold.ttf",
+   "category": "sans",
+   "use": "rounded friendly: kids, food, wholesome",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Nunito Black",
+   "base": "Nunito",
+   "file": "lib/NunitoBlack.ttf",
+   "category": "sans",
+   "use": "rounded friendly: kids, food, wholesome",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Kanit Bold",
+   "base": "Kanit",
+   "file": "lib/KanitBold.ttf",
+   "category": "sans",
+   "use": "slanted sport/energy captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Kanit Black",
+   "base": "Kanit",
+   "file": "lib/KanitBlack.ttf",
+   "category": "sans",
+   "use": "slanted sport/energy captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Kanit Black Italic",
+   "base": "Kanit",
+   "file": "lib/KanitBlackItalic.ttf",
+   "category": "sans",
+   "use": "slanted sport/energy captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Open Sans SemiBold",
+   "base": "Open Sans",
+   "file": "lib/OpenSansSemiBold.ttf",
+   "category": "sans",
+   "use": "plain subtitles",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Open Sans ExtraBold",
+   "base": "Open Sans",
+   "file": "lib/OpenSansExtraBold.ttf",
+   "category": "sans",
+   "use": "plain subtitles",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Archivo SemiBold",
+   "base": "Archivo",
+   "file": "lib/ArchivoSemiBold.ttf",
+   "category": "sans",
+   "use": "grotesk captions, editorial",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Archivo Black",
+   "base": "Archivo",
+   "file": "lib/ArchivoBlack.ttf",
+   "category": "sans",
+   "use": "grotesk captions, editorial",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Bricolage Grotesque SemiBold",
+   "base": "Bricolage Grotesque",
+   "file": "lib/BricolageGrotesqueSemiBold.ttf",
+   "category": "sans",
+   "use": "trendy quirky grotesk (2024-25 creator look)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Bricolage Grotesque ExtraBold",
+   "base": "Bricolage Grotesque",
+   "file": "lib/BricolageGrotesqueExtraBold.ttf",
+   "category": "sans",
+   "use": "trendy quirky grotesk (2024-25 creator look)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Playfair Display Medium",
+   "base": "Playfair Display",
+   "file": "lib/PlayfairDisplayMedium.ttf",
+   "category": "serif",
+   "use": "luxury/editorial headlines, italic accents",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Playfair Display ExtraBold",
+   "base": "Playfair Display",
+   "file": "lib/PlayfairDisplayExtraBold.ttf",
+   "category": "serif",
+   "use": "luxury/editorial headlines, italic accents",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Playfair Display Medium Italic",
+   "base": "Playfair Display",
+   "file": "lib/PlayfairDisplayMediumItalic.ttf",
+   "category": "serif",
+   "use": "luxury/editorial headlines, italic accents",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Playfair Display ExtraBold Italic",
+   "base": "Playfair Display",
+   "file": "lib/PlayfairDisplayExtraBoldItalic.ttf",
+   "category": "serif",
+   "use": "luxury/editorial headlines, italic accents",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "DM Serif Display",
+   "base": "DM Serif Display",
+   "file": "lib/DMSerifDisplay.ttf",
+   "category": "serif",
+   "use": "high-contrast luxury serif",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "DM Serif Display Italic",
+   "base": "DM Serif Display",
+   "file": "lib/DMSerifDisplayItalic.ttf",
+   "category": "serif",
+   "use": "high-contrast luxury serif",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Instrument Serif",
+   "base": "Instrument Serif",
+   "file": "lib/InstrumentSerif.ttf",
+   "category": "serif",
+   "use": "the 2024-25 'aesthetic' italic serif look",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Instrument Serif Italic",
+   "base": "Instrument Serif",
+   "file": "lib/InstrumentSerifItalic.ttf",
+   "category": "serif",
+   "use": "the 2024-25 'aesthetic' italic serif look",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Fraunces SemiBold",
+   "base": "Fraunces",
+   "file": "lib/FrauncesSemiBold.ttf",
+   "category": "serif",
+   "use": "soft retro serif: warm brands",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Fraunces Black",
+   "base": "Fraunces",
+   "file": "lib/FrauncesBlack.ttf",
+   "category": "serif",
+   "use": "soft retro serif: warm brands",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Fraunces SemiBold Italic",
+   "base": "Fraunces",
+   "file": "lib/FrauncesSemiBoldItalic.ttf",
+   "category": "serif",
+   "use": "soft retro serif: warm brands",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Fraunces Black Italic",
+   "base": "Fraunces",
+   "file": "lib/FrauncesBlackItalic.ttf",
+   "category": "serif",
+   "use": "soft retro serif: warm brands",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Lora Medium",
+   "base": "Lora",
+   "file": "lib/LoraMedium.ttf",
+   "category": "serif",
+   "use": "readable serif subtitles (emotional stories)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Lora Bold",
+   "base": "Lora",
+   "file": "lib/LoraBold.ttf",
+   "category": "serif",
+   "use": "readable serif subtitles (emotional stories)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Lora Medium Italic",
+   "base": "Lora",
+   "file": "lib/LoraMediumItalic.ttf",
+   "category": "serif",
+   "use": "readable serif subtitles (emotional stories)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Lora Bold Italic",
+   "base": "Lora",
+   "file": "lib/LoraBoldItalic.ttf",
+   "category": "serif",
+   "use": "readable serif subtitles (emotional stories)",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Bodoni Moda Medium",
+   "base": "Bodoni Moda",
+   "file": "lib/BodoniModaMedium.ttf",
+   "category": "serif",
+   "use": "fashion-magazine Didone",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Bodoni Moda ExtraBold",
+   "base": "Bodoni Moda",
+   "file": "lib/BodoniModaExtraBold.ttf",
+   "category": "serif",
+   "use": "fashion-magazine Didone",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Bodoni Moda Medium Italic",
+   "base": "Bodoni Moda",
+   "file": "lib/BodoniModaMediumItalic.ttf",
+   "category": "serif",
+   "use": "fashion-magazine Didone",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Bodoni Moda ExtraBold Italic",
+   "base": "Bodoni Moda",
+   "file": "lib/BodoniModaExtraBoldItalic.ttf",
+   "category": "serif",
+   "use": "fashion-magazine Didone",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Cinzel Medium",
+   "base": "Cinzel",
+   "file": "lib/CinzelMedium.ttf",
+   "category": "serif",
+   "use": "roman caps: epic, luxury titles",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Cinzel ExtraBold",
+   "base": "Cinzel",
+   "file": "lib/CinzelExtraBold.ttf",
+   "category": "serif",
+   "use": "roman caps: epic, luxury titles",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Italiana",
+   "base": "Italiana",
+   "file": "lib/Italiana.ttf",
+   "category": "serif",
+   "use": "thin fashion serif",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Prata",
+   "base": "Prata",
+   "file": "lib/Prata.ttf",
+   "category": "serif",
+   "use": "elegant display serif",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Caveat Medium",
+   "base": "Caveat",
+   "file": "lib/CaveatMedium.ttf",
+   "category": "script",
+   "use": "handwritten notes, annotations",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Caveat Bold",
+   "base": "Caveat",
+   "file": "lib/CaveatBold.ttf",
+   "category": "script",
+   "use": "handwritten notes, annotations",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Permanent Marker",
+   "base": "Permanent Marker",
+   "file": "lib/PermanentMarker.ttf",
+   "category": "script",
+   "use": "marker/street annotation",
+   "licence": "Apache 2.0"
+  },
+  {
+   "family": "Pacifico",
+   "base": "Pacifico",
+   "file": "lib/Pacifico.ttf",
+   "category": "script",
+   "use": "retro surf script: playful titles",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Great Vibes",
+   "base": "Great Vibes",
+   "file": "lib/GreatVibes.ttf",
+   "category": "script",
+   "use": "wedding/luxury calligraphy accents",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Kalam Bold",
+   "base": "Kalam",
+   "file": "lib/KalamBold.ttf",
+   "category": "script",
+   "use": "friendly handwriting",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Space Mono Bold",
+   "base": "Space Mono",
+   "file": "lib/SpaceMonoBold.ttf",
+   "category": "mono",
+   "use": "terminal/tech captions, timestamps",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "JetBrains Mono Bold",
+   "base": "JetBrains Mono",
+   "file": "lib/JetBrainsMonoBold.ttf",
+   "category": "mono",
+   "use": "code/AI topics",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "JetBrains Mono ExtraBold",
+   "base": "JetBrains Mono",
+   "file": "lib/JetBrainsMonoExtraBold.ttf",
+   "category": "mono",
+   "use": "code/AI topics",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "IBM Plex Mono Bold",
+   "base": "IBM Plex Mono",
+   "file": "lib/IBMPlexMonoBold.ttf",
+   "category": "mono",
+   "use": "data/stat overlays",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Fredoka SemiBold",
+   "base": "Fredoka",
+   "file": "lib/FredokaSemiBold.ttf",
+   "category": "rounded",
+   "use": "bubbly playful captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Fredoka Bold",
+   "base": "Fredoka",
+   "file": "lib/FredokaBold.ttf",
+   "category": "rounded",
+   "use": "bubbly playful captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Baloo 2 Bold",
+   "base": "Baloo 2",
+   "file": "lib/Baloo2Bold.ttf",
+   "category": "rounded",
+   "use": "chunky friendly captions",
+   "licence": "SIL OFL 1.1"
+  },
+  {
+   "family": "Baloo 2 ExtraBold",
+   "base": "Baloo 2",
+   "file": "lib/Baloo2ExtraBold.ttf",
+   "category": "rounded",
+   "use": "chunky friendly captions",
+   "licence": "SIL OFL 1.1"
+  }
+ ]
+}

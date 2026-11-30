@@ -54,7 +54,7 @@ def build(gfx_path, plan_path, W, H, dur, out):
     out = Path(out); (out / "assets").mkdir(parents=True, exist_ok=True)
     gs = Path(__file__).resolve().parent
     # GSAP: copy from a local node_modules (CDN may be blocked)
-    for cand in [out / "node_modules/gsap/dist/gsap.min.js", out.parent / "node_modules/gsap/dist/gsap.min.js",
+    for cand in [gs.parent / "assets/gsap.min.js", out / "node_modules/gsap/dist/gsap.min.js", out.parent / "node_modules/gsap/dist/gsap.min.js",
                  Path.cwd() / "node_modules/gsap/dist/gsap.min.js"]:
         if cand.exists(): shutil.copy(cand, out / "assets/gsap.min.js"); break
     else:
