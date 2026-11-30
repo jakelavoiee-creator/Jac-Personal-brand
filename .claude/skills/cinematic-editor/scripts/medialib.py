@@ -63,6 +63,20 @@ def probe(path, timeout=60):
     return json.loads(r.stdout), None
 
 
+def ffpath(p):
+    """A file path safe inside an FFmpeg filter argument on every OS. Drive colons (C:) are escaped, backslashes become
+    slashes; a path with characters FFmpeg's filter quoting can't carry (apostrophes, commas, brackets) is first copied
+    to a plain temp location."""
+    p = Path(p).resolve()
+    if re.search(r"[',\[\];]", str(p)):
+        import tempfile
+        for base in (Path(tempfile.gettempdir()), Path.home() / ".cine" / "tmp", Path("/tmp")):
+            if not re.search(r"[',\[\];]", str(base)):
+                base.mkdir(parents=True, exist_ok=True)
+                q = base / ("cine_" + hashlib.sha1(str(p).encode()).hexdigest()[:12] + p.suffix); shutil.copyfile(p, q); p = q; break
+    return p.as_posix().replace(":", "\\:")
+
+
 def hms(t):
     t = max(0.0, float(t)); return f"{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{t % 60:06.3f}"
 
@@ -157,7 +171,7 @@ def assert_not_original(path, ws):
 def ffmpeg_progress(cmd, duration, label, timeout=None):
     """Run ffmpeg with a live % / speed readout. Returns (returncode, stderr_tail)."""
     cmd = cmd[:1] + ["-hide_banner", "-nostdin", "-progress", "pipe:1", "-stats_period", "2"] + cmd[1:]
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
     t0 = time.time(); last = 0
     import threading
     err = []

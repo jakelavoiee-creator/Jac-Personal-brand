@@ -16,6 +16,10 @@ import argparse, json, math, subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np
 
+
+def _ffpath(p):   # Windows-safe path inside an FFmpeg filter (see medialib.ffpath)
+    sys.path.insert(0, str(Path(__file__).resolve().parent)); from medialib import ffpath; return ffpath(p)
+
 HERE = Path(__file__).resolve().parent
 PRESETS = HERE.parent / "presets/color-presets.json"
 SKIN_ANGLE = 123.0          # vectorscope skin (I) line, degrees from +Cb (NTSC/Rec.709 graticule convention)
@@ -92,7 +96,7 @@ def input_filter(p, kind):
         cube = Path(tempfile.gettempdir()) / "cine_applelog_to_709.cube"
         if not cube.exists(): write_input_cube(cube, "apple_log")
         mat = "2020_ncl" if p["space"] in ("bt2020nc", "bt2020c", "unknown") else "709"
-        return (f"zscale=matrixin={mat}:rangein=limited:range=full,format=gbrpf32le,lut3d=file='{cube}':interp=tetrahedral,"
+        return (f"zscale=matrixin={mat}:rangein=limited:range=full,format=gbrpf32le,lut3d=file='{_ffpath(cube)}':interp=tetrahedral,"
                 f"zscale=matrix=709:range=limited,format=yuv420p"), kind
     sys.exit(f"unknown --input {kind}: use auto, rec709, hdr or apple_log")
 
@@ -379,12 +383,12 @@ def cmd_grade(a):
         if guard: print(f"  shot {k}: grade self-check softened the look ({guard[-1]})")
         cube = work / f"s{k}.cube"; write_cube(cube, corr, slook, skin_protect=not a.no_skin_protect)
         out = work / f"s{k}.mp4"
-        vf = (hdr_vf + "," if hdr_vf else "") + f"format=rgb24,lut3d=file='{cube}':interp=tetrahedral"
+        vf = (hdr_vf + "," if hdr_vf else "") + f"format=rgb24,lut3d=file='{_ffpath(cube)}':interp=tetrahedral"
         fc = f"[0:v]{vf}[in];" + finishing_chain(fx, p["w"], p["h"]) + ";[out]format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv[v]"
         sh(["ffmpeg", "-y", "-v", "error", "-ss", f"{s:.3f}", "-t", f"{e - s:.3f}", "-i", str(a.src), "-filter_complex", fc,
             "-map", "[v]", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-g", "30", str(out)])
         parts.append(out); report.append(dict(shot=k, start=s, end=e, correction=corr, self_check=guard))
-    lst = work / "list.txt"; lst.write_text("".join(f"file '{x}'\n" for x in parts))
+    lst = work / "list.txt"; lst.write_text("".join(f"file '{Path(x).as_posix().replace(chr(39), chr(39) + chr(92) + chr(39) + chr(39))}'\n" for x in parts))
     sh(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(a.src), "-map", "0:v", "-map", "1:a?",
         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(a.out)])
     Path(str(a.out) + ".grade.json").write_text(json.dumps(dict(preset=a.preset, intensity=a.intensity, shots=report, finish=fx), indent=1))

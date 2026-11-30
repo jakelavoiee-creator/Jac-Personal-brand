@@ -16,7 +16,8 @@ Then point it at the originals:
 ```bash
 python3 scripts/ingest.py all "/Volumes/Drive/Shoot" --project ~/CineProjects/Shoot     # or: bin/cine ingest  (folder picker)
 ```
-First run on a new machine: `./install.sh`, then `ingest.py doctor` (it verifies codecs, hardware encode/decode and throughput by real tests).
+First run on a new machine: **Windows** → double-click `Cine Studio.bat` (runs `install.ps1`: winget FFmpeg + Python 3.12 venv + skill into `%USERPROFILE%\.claude\skills`); **macOS** → `Cine Studio.command`; **Linux** → `./install.sh`. Then `ingest.py doctor` verifies codecs/hardware (NVENC, QSV, AMF, VideoToolbox, VAAPI) by real tests.
+**Cine Studio** (`scripts/studio.py`, http://localhost:8765): browser upload of any size (resumable 16 MB chunks) → originals into `PROJECT/media` (read-only) → automatic ingest → best moments, search, and edit jobs (built-in pipeline or headless Claude Code).
 
 Full explanation, folder layout, proxy policy, RAW handling and the honest limits: `references/media-ingestion.md`.
 

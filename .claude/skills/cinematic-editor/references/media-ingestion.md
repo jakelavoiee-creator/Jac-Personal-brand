@@ -18,6 +18,9 @@ The ~30 MB ceiling comes from **chat attachments**: a file uploaded into a Claud
 For a "large file", that's the same amount of context as for a small one.
 
 ## One-time setup (on the machine with the footage)
+**Windows:** double-click `Cine Studio.bat` in this folder. The first run executes `install.ps1` (FFmpeg and Python 3.12 via winget, a venv in `%USERPROFILE%\.cine`, the skill copied into `%USERPROFILE%\.claude\skills`, hardware check), then opens Cine Studio at http://localhost:8765. Uploads go to `%USERPROFILE%\CineProjects\Studio\media`.
+
+**macOS / Linux:**
 ```bash
 cd Jac-Personal-brand/.claude/skills/cinematic-editor && ./install.sh
 ```

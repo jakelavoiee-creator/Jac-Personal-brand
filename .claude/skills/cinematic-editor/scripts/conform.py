@@ -18,7 +18,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from medialib import Workspace, run, ffmpeg_progress, assert_not_original, hms, human, fnum
+from medialib import Workspace, run, ffmpeg_progress, assert_not_original, hms, human, fnum, ffpath
 
 EXPORTS = {
     "4k_landscape":     dict(w=3840, h=2160, fps=30, codec="libx264", crf=16, preset="medium", maxrate="60M", pix="yuv420p", hdr=False),
@@ -90,7 +90,7 @@ def conform(ws, edl, out, export, dry=False, mezz_only=False, allow_upscale=Fals
             import color as _color
             cube = Path(tmp) / "applelog_to_709.cube"
             if not cube.exists(): _color.write_input_cube(cube, "apple_log")
-            pre.append(f"zscale=matrixin=2020_ncl:rangein=limited:range=full,format=gbrpf32le,lut3d=file='{cube}':interp=tetrahedral,zscale=matrix=709:range=limited")
+            pre.append(f"zscale=matrixin=2020_ncl:rangein=limited:range=full,format=gbrpf32le,lut3d=file='{ffpath(cube)}':interp=tetrahedral,zscale=matrix=709:range=limited")
             notes.append("Apple Log -> Rec.709 input transform (grade on top of this; keep_log:true to skip)")
         if not m["hdr"] and ex["hdr"]: notes.append("SDR source in HDR container (no fake HDR expansion)")
         sfps = m["fps_avg"] or 30
@@ -125,7 +125,7 @@ def conform(ws, edl, out, export, dry=False, mezz_only=False, allow_upscale=Fals
     for k, (seg, cmd, d, m) in enumerate(segs):
         rc, err = ffmpeg_progress(cmd, d, f"seg {k} from original {m['name']}")
         if rc != 0: sys.exit(f"segment {k} failed: {err}")
-    lst = tmp / "list.txt"; lst.write_text("".join(f"file '{s[0]}'\n" for s in segs))
+    lst = tmp / "list.txt"; lst.write_text("".join(f"file '{Path(s[0]).as_posix().replace(chr(39), chr(39) + chr(92) + chr(39) + chr(39))}'\n" for s in segs))
     mezz = tmp / "mezzanine.mov"
     r = run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(mezz)])
     if r.returncode: sys.exit(r.stderr)

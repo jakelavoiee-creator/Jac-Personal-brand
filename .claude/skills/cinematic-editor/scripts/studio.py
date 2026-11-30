@@ -31,7 +31,7 @@ def log_to(buf, line, cap=400):
 
 # ------------------------------------------------------------------ background workers
 def run_streamed(cmd, buf, cwd=None, env=None):
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=cwd, env=env, bufsize=1)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", cwd=cwd, env=env, bufsize=1)
     for line in p.stdout:
         if any(x in line for x in ("W0000", "INFO:", "WARNING: Logging", "Sparsity", "LiteRT", "XNNPACK", "Feedback manager", "landmark_projection", "inference_runner")): continue
         with LOCK: log_to(buf, line)
@@ -47,7 +47,7 @@ def ingest_worker(root):
             if not st["pending"] or st["status"] == "running": continue
             if time.time() - st.get("last_upload", 0) < 2.0: continue   # let a batch finish landing
             st.update(pending=False, status="running", started=time.time(), finished=None)
-        env = dict(os.environ, GLOG_minloglevel="2", TF_CPP_MIN_LOG_LEVEL="3")
+        env = dict(os.environ, GLOG_minloglevel="2", TF_CPP_MIN_LOG_LEVEL="3", PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
         rc = run_streamed([sys.executable, str(HERE / "ingest.py"), "all", str(root / "media"), "--project", str(root)], STATE["ingest"]["log"], env=env)
         with LOCK:
             STATE["ingest"].update(status="done" if rc == 0 else f"error (exit {rc})", finished=time.time())
@@ -55,7 +55,7 @@ def ingest_worker(root):
 
 def edit_job(root, jid, req):
     job = STATE["jobs"][jid]; buf = job["log"]
-    env = dict(os.environ, GLOG_minloglevel="2", TF_CPP_MIN_LOG_LEVEL="3")
+    env = dict(os.environ, GLOG_minloglevel="2", TF_CPP_MIN_LOG_LEVEL="3", PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
     try:
         (root / "plans").mkdir(exist_ok=True)
         (root / "plans" / f"request_{jid}.json").write_text(json.dumps(req, indent=1))
@@ -67,7 +67,7 @@ def edit_job(root, jid, req):
                       f"fix FAILs, and finish by printing the final file path and the report path.")
             job["engine"] = "claude"
             log_to(buf, "sending the instruction to Claude Code (headless)…")
-            rc = run_streamed(["claude", "-p", prompt, "--add-dir", str(SKILL), "--allowedTools", "Bash", "Read", "Write", "Edit", "Glob", "Grep"], buf, cwd=str(root), env=env)
+            rc = run_streamed([shutil.which("claude"), "-p", prompt, "--add-dir", str(SKILL), "--allowedTools", "Bash", "Read", "Write", "Edit", "Glob", "Grep"], buf, cwd=str(root), env=env)
         else:
             job["engine"] = "built-in pipeline"
             if req.get("mode") == "montage":
@@ -120,7 +120,7 @@ def clip_rows(ws):
 
 def rel(ws, p):
     if not p: return None
-    try: return str(Path(p).resolve().relative_to(ws.root))
+    try: return Path(p).resolve().relative_to(ws.root).as_posix()   # URL path, forward slashes on every OS
     except ValueError: return None
 
 

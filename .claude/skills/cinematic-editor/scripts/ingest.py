@@ -26,7 +26,7 @@ from medialib import (Workspace, probe, fingerprint, fnum, hms, human, run, ffmp
 
 # ------------------------------------------------------------------ doctor: verify, never assume
 HW_ENC = [("videotoolbox", "h264_videotoolbox", []), ("videotoolbox", "hevc_videotoolbox", []),
-          ("nvenc", "h264_nvenc", []), ("nvenc", "hevc_nvenc", []), ("qsv", "h264_qsv", []), ("qsv", "hevc_qsv", []),
+          ("nvenc", "h264_nvenc", []), ("nvenc", "hevc_nvenc", []), ("amf", "h264_amf", []), ("amf", "hevc_amf", []), ("qsv", "h264_qsv", []), ("qsv", "hevc_qsv", []),
           ("vaapi", "h264_vaapi", ["-vaapi_device", "/dev/dri/renderD128", "-vf", "format=nv12,hwupload"]),
           ("vaapi", "hevc_vaapi", ["-vaapi_device", "/dev/dri/renderD128", "-vf", "format=nv12,hwupload"])]
 HW_DEC = ["videotoolbox", "cuda", "qsv", "vaapi", "d3d11va", "dxva2"]
@@ -46,6 +46,12 @@ def cpu_name():
 def ram_gb():
     try:
         if platform.system() == "Darwin": return int(run(["sysctl", "-n", "hw.memsize"]).stdout) / 2**30
+        if platform.system() == "Windows":
+            import ctypes
+            class MS(ctypes.Structure):
+                _fields_ = [("l", ctypes.c_ulong), ("m", ctypes.c_ulong), ("t", ctypes.c_ulonglong), ("a", ctypes.c_ulonglong), ("tp", ctypes.c_ulonglong),
+                            ("ap", ctypes.c_ulonglong), ("tv", ctypes.c_ulonglong), ("av", ctypes.c_ulonglong), ("e", ctypes.c_ulonglong)]
+            s = MS(); s.l = ctypes.sizeof(MS); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s)); return s.t / 2**30
         return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
     except Exception: return 0
 
@@ -56,6 +62,9 @@ def gpu_name():
             out = run(cmd, timeout=20).stdout
             m = re.findall(r"Chipset Model: (.+)", out) if cmd[0] == "system_profiler" else out.split("\n")
             if m and m[0].strip(): return m[0].strip()
+    if platform.system() == "Windows":
+        out = run(["powershell", "-NoProfile", "-Command", "(Get-CimInstance Win32_VideoController).Name -join ', '"], timeout=30).stdout.strip()
+        if out: return out
     if Path("/dev/dri").exists(): return "DRM render device present (/dev/dri)"
     return "none detected"
 
