@@ -38,7 +38,7 @@ def probe(src):
                 model=tags.get("com.apple.quicktime.model") or tags.get("model") or "", encoder=tags.get("encoder", ""))
 
 
-def is_hdr(p): return p["transfer"] in ("arib-std-b67", "smpte2084") or p["primaries"] == "bt2020"
+def is_hdr(p): return p["transfer"] in ("arib-std-b67", "smpte2084")   # BT.2020 primaries alone can be SDR or log
 
 
 def sdr_filter(p):
@@ -46,6 +46,55 @@ def sdr_filter(p):
     if not is_hdr(p): return None
     return ("zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,"
             "zscale=t=bt709:m=bt709:r=tv,format=yuv420p")
+
+
+# ---- input transforms (log -> Rec.709 display). Never grade log with wheels alone: normalise first.
+APPLE_LOG = dict(R0=-0.05641088, Rt=0.01, c=47.28711236, b=0.00964052, g=0.08550479, d=0.69336945)   # Apple Log Profile white paper
+M2020_709 = np.array([[1.6605, -0.5876, -0.0728], [-0.1246, 1.1329, -0.0083], [-0.0182, -0.1006, 1.1187]])
+
+
+def apple_log_decode(P):
+    k = APPLE_LOG; Pt = k["c"] * (k["Rt"] - k["R0"]) ** 2
+    return np.where(P >= Pt, 2 ** ((P - k["d"]) / k["g"]) - k["b"], np.sqrt(np.clip(P, 0, None) / k["c"]) + k["R0"])
+
+
+def filmic(x):   # Narkowicz ACES-fit display curve; scene 0.18 -> display 0.125 (~0.42 Rec.709 code) with exposure 0.553
+    x = np.clip(x, 0, None) * 0.553
+    return np.clip((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0, 1)
+
+
+def write_input_cube(path, kind, n=65):
+    g = np.linspace(0, 1, n); B, G, R = np.meshgrid(g, g, g, indexing="ij")
+    rgb = np.stack([R, G, B], -1).reshape(-1, 3)
+    if kind == "apple_log":
+        lin = apple_log_decode(rgb) @ M2020_709.T
+        out = filmic(lin) ** (1 / 2.4)
+    else:
+        raise ValueError(kind)
+    with open(path, "w") as f:
+        f.write(f"TITLE \"{kind} to Rec709\"\nLUT_3D_SIZE {n}\n")
+        for r, g_, b in np.clip(out, 0, 1): f.write(f"{r:.6f} {g_:.6f} {b:.6f}\n")
+    return path
+
+
+def input_filter(p, kind):
+    """Filter that brings the source to display-referred Rec.709 before measuring or grading."""
+    if kind in (None, "auto"):
+        txt = " ".join(str(v) for v in (p.get("encoder"), p.get("transfer"), p.get("model"))).lower()
+        if "apple log" in txt or "applelog" in txt: kind = "apple_log"
+        elif is_hdr(p): kind = "hdr"
+        elif p["primaries"] == "bt2020":   # wide gamut without an HDR transfer: on iPhone this is Apple Log
+            kind = "apple_log"; print("note: BT.2020 primaries with no HLG/PQ transfer -> treating as Apple Log (pass --input rec709 if wrong)")
+        else: kind = "rec709"
+    if kind == "rec709": return None, kind
+    if kind == "hdr": return (sdr_filter(p) if has_zscale() else None), kind
+    if kind == "apple_log":
+        cube = Path(tempfile.gettempdir()) / "cine_applelog_to_709.cube"
+        if not cube.exists(): write_input_cube(cube, "apple_log")
+        mat = "2020_ncl" if p["space"] in ("bt2020nc", "bt2020c", "unknown") else "709"
+        return (f"zscale=matrixin={mat}:rangein=limited:range=full,format=gbrpf32le,lut3d=file='{cube}':interp=tetrahedral,"
+                f"zscale=matrix=709:range=limited,format=yuv420p"), kind
+    sys.exit(f"unknown --input {kind}: use auto, rec709, hdr or apple_log")
 
 
 def has_zscale():
@@ -156,7 +205,7 @@ def diagnose(st, p):
 
 
 def cmd_analyze(a):
-    p = probe(a.src); pre = sdr_filter(p) if has_zscale() else None
+    p = probe(a.src); pre, kind = input_filter(p, getattr(a, "input", "auto"))
     segs = shots(a.src, p["duration"])
     rep = dict(source=str(a.src), probe=p, shots=[])
     for s, e in segs:
@@ -293,7 +342,8 @@ def cmd_grade(a):
     if a.preset not in presets: sys.exit(f"unknown preset {a.preset}; options: {', '.join(presets)}")
     P = presets[a.preset]; look = dict(P["look"]); look["intensity"] = a.intensity
     pp = P.get("correct", {}); fx = P.get("finish", {})
-    p = probe(a.src); hdr_vf = sdr_filter(p) if (is_hdr(p) and has_zscale()) else None
+    p = probe(a.src); hdr_vf, kind = input_filter(p, a.input)
+    if kind != "rec709": print(f"input transform: {kind}")
     if is_hdr(p) and not hdr_vf: print("warning: HDR source but ffmpeg lacks zscale; grading the HLG/PQ signal as-is (may look washed out)")
     segs = shots(a.src, p["duration"]) if not a.single else [(0.0, p["duration"])]
     work = Path(tempfile.mkdtemp(prefix="grade_")); parts = []
@@ -335,7 +385,8 @@ def cmd_qc(a):
     sk = [r for r in rows if "skin_angle" in r]
     if sk:
         dev = max(abs(r["skin_angle"] - SKIN_ANGLE) for r in sk); ssat = max(r["skin_sat"] for r in sk)
-        chk(dev < 14, "skin hue", f"max skin deviation {dev:.1f}° from the 123° line (natural skin sits a few degrees clockwise)")
+        if ssat < 0.012: res.append(("INFO", "skin hue", f"skin is near-neutral (chroma {ssat:.3f}): monochrome/desaturated look, hue check skipped"))
+        else: chk(dev < 14, "skin hue", f"max skin deviation {dev:.1f}° from the 123° line (natural skin sits a few degrees clockwise)")
         chk(ssat < 0.19, "skin saturation", f"max skin chroma {ssat:.3f} (orange/magenta skin above ~0.19)")
     else:
         res.append(("INFO", "skin", "no skin detected"))
@@ -376,9 +427,10 @@ def cmd_scopes(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    x = sp.add_parser("analyze"); x.add_argument("src"); x.add_argument("--json")
+    x = sp.add_parser("analyze"); x.add_argument("src"); x.add_argument("--json"); x.add_argument("--input", default="auto", help="auto|rec709|hdr|apple_log")
     x = sp.add_parser("scopes"); x.add_argument("src"); x.add_argument("--at", type=float, default=1.0); x.add_argument("--out", required=True)
     x = sp.add_parser("grade"); x.add_argument("src"); x.add_argument("out"); x.add_argument("--preset", required=True)
+    x.add_argument("--input", default="auto", help="auto|rec709|hdr|apple_log (log footage MUST be normalised first)")
     x.add_argument("--intensity", type=float, default=1.0); x.add_argument("--no-correct", action="store_true")
     x.add_argument("--no-skin-protect", action="store_true"); x.add_argument("--match-ref", type=float)
     x.add_argument("--single", action="store_true", help="treat as one shot"); x.add_argument("--no-qc", action="store_true")

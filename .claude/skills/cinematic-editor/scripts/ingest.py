@@ -163,6 +163,8 @@ def log_guess(path, v, dur, tags_all):
                     ("clog", "Canon Log"), ("logc", "ARRI LogC"), ("n-log", "Nikon N-Log"), ("f-log", "Fujifilm F-Log"), ("d-log", "DJI D-Log"), ("hlg", "")]:
         if k in txt and name: return f"{name} (metadata)"
     if v.get("color_transfer") in HDR_TRC: return ""
+    if v.get("color_primaries") == "bt2020":   # wide gamut with no HDR transfer: how iPhone Apple Log is delivered
+        return "Apple Log (probable: BT.2020 primaries without an HLG/PQ transfer)"
     # pixel heuristic: log footage is flat (low contrast, low saturation) without clipping
     try:
         import numpy as np

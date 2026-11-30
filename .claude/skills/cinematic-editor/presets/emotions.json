@@ -1,0 +1,526 @@
+{
+ "_about": "Emotion engine: picks pacing, music, sound, colour preset, caption style, motion and framing from the brief's primary emotion. Blend a secondary emotion at <=30%. Colour ids -> presets/color-presets.json; caption ids -> references/captions.md.",
+ "emotions": {
+  "awe": {
+   "asl": [
+    3,
+    6
+   ],
+   "cut": "long holds, slow reveals, W>M>C reversed (close to wide)",
+   "music": "major/lydian, slow build, wide pads, 60-80 BPM",
+   "sound": "deep low swell, wind/room expanding, one silence before the reveal",
+   "color": [
+    "cinematic_storytelling",
+    "travel"
+   ],
+   "captions": [
+    10
+   ],
+   "motion": "slow push or pull-out reveal, no graphics",
+   "frame": "extreme wide, low angle",
+   "silence": "0.5-1 s before the reveal",
+   "transitions": "cut, slow dissolve"
+  },
+  "inspiration": {
+   "asl": [
+    1.5,
+    3
+   ],
+   "cut": "escalating pace toward payoff",
+   "music": "major, rising, 100-128 BPM, drums enter at the turn",
+   "sound": "riser into payoff, impact on the key line",
+   "color": [
+    "motivational",
+    "warm_cinematic"
+   ],
+   "captions": [
+    5,
+    1
+   ],
+   "motion": "push-ins on key lines, kinetic stack for the thesis",
+   "frame": "CU on face, hero low angle",
+   "silence": "dropout on the core line",
+   "transitions": "cut, zoom-through once"
+  },
+  "motivation": {
+   "asl": [
+    0.8,
+    2
+   ],
+   "cut": "hard cuts on beats, montage of effort",
+   "music": "minor-to-major, 120-140 BPM, drums",
+   "sound": "impacts, breaths, footsteps foley",
+   "color": [
+    "motivational",
+    "dark_cinematic"
+   ],
+   "captions": [
+    1,
+    5
+   ],
+   "motion": "speed ramps, shakes on hits",
+   "frame": "CU/ECU action details",
+   "silence": "one beat before the drop",
+   "transitions": "whip, ramp, smash"
+  },
+  "urgency": {
+   "asl": [
+    0.5,
+    1.5
+   ],
+   "cut": "fast, J-cuts, tight jump cuts",
+   "music": "ostinato, 130-160 BPM or ticking pulse",
+   "sound": "clock tick, risers, sub pulses",
+   "color": [
+    "social_vibrant",
+    "clean_modern"
+   ],
+   "captions": [
+    1,
+    8
+   ],
+   "motion": "quick pops, counters",
+   "frame": "CU, handheld",
+   "silence": "none (relentless) or a single hard stop",
+   "transitions": "J-cut, whip"
+  },
+  "curiosity": {
+   "asl": [
+    1.2,
+    2.5
+   ],
+   "cut": "withhold the answer, open loops, cut away before reveal",
+   "music": "sparse plucks, suspended chords",
+   "sound": "UI ticks, question 'hmm' stingers, low drone",
+   "color": [
+    "clean_modern",
+    "cool_cinematic"
+   ],
+   "captions": [
+    1,
+    7
+   ],
+   "motion": "blurred/censored payoff, zoom to detail",
+   "frame": "detail inserts, partial reveals",
+   "silence": "pause before answer",
+   "transitions": "cut, mask wipe"
+  },
+  "suspense": {
+   "asl": [
+    2,
+    5
+   ],
+   "cut": "slow, lingering, delayed reaction",
+   "music": "low drones, minor, heartbeat pulse",
+   "sound": "riser that does NOT resolve, room tone up, foley close",
+   "color": [
+    "dark_cinematic",
+    "cool_cinematic"
+   ],
+   "captions": [
+    10
+   ],
+   "motion": "slow push-in",
+   "frame": "tight CU, negative space",
+   "silence": "long (1-1.5 s) before the hit",
+   "transitions": "cut, smash cut on release"
+  },
+  "tension": {
+   "asl": [
+    1,
+    3
+   ],
+   "cut": "irregular rhythm, cut slightly early",
+   "music": "dissonant, unresolved",
+   "sound": "sub drones, tight foley, breath",
+   "color": [
+    "dark_cinematic",
+    "teal_orange"
+   ],
+   "captions": [
+    3
+   ],
+   "motion": "handheld micro-shake",
+   "frame": "off-balance composition",
+   "silence": "drop music under the key line",
+   "transitions": "no J/L for coldness"
+  },
+  "surprise": {
+   "asl": [
+    1,
+    2
+   ],
+   "cut": "setup steady, then smash cut",
+   "music": "cut out on reveal",
+   "sound": "vacuum then impact/sting",
+   "color": [
+    "social_vibrant"
+   ],
+   "captions": [
+    8,
+    6
+   ],
+   "motion": "snap zoom",
+   "frame": "reaction CU",
+   "silence": "0.3-0.6 s vacuum",
+   "transitions": "smash, flash (<=1)"
+  },
+  "humor": {
+   "asl": [
+    0.8,
+    2
+   ],
+   "cut": "timing on the beat AFTER the line; reaction cutaways",
+   "music": "playful pizzicato or abrupt stop",
+   "sound": "record scratch, comedic pops (sparingly), awkward room tone",
+   "color": [
+    "social_vibrant",
+    "clean_modern"
+   ],
+   "captions": [
+    1,
+    7
+   ],
+   "motion": "snap zoom on reaction",
+   "frame": "CU reactions",
+   "silence": "awkward pause held 0.5-1 s",
+   "transitions": "smash cut"
+  },
+  "joy": {
+   "asl": [
+    1,
+    2.5
+   ],
+   "cut": "on-beat montage",
+   "music": "major, 110-128 BPM, claps",
+   "sound": "laughter, ambience of people",
+   "color": [
+    "social_vibrant",
+    "warm_cinematic"
+   ],
+   "captions": [
+    4,
+    2
+   ],
+   "motion": "bouncy pops back.out",
+   "frame": "mid shots, people together",
+   "silence": "rare",
+   "transitions": "cut, light leak"
+  },
+  "nostalgia": {
+   "asl": [
+    2.5,
+    5
+   ],
+   "cut": "dissolves, L-cuts",
+   "music": "soft piano/tape, lo-fi, 70-90 BPM",
+   "sound": "vinyl crackle/tape hiss low, distant ambience",
+   "color": [
+    "vintage",
+    "film_emulation",
+    "warm_cinematic"
+   ],
+   "captions": [
+    10,
+    7
+   ],
+   "motion": "gentle drift, light leaks, grain",
+   "frame": "soft focus, backlight",
+   "silence": "ambience only moments",
+   "transitions": "dissolve, light leak"
+  },
+  "sadness": {
+   "asl": [
+    3,
+    7
+   ],
+   "cut": "long takes, L-cuts, keep breaths",
+   "music": "minor, sparse piano/strings, 60-75 BPM",
+   "sound": "reduced ambience, isolated dialogue, no SFX",
+   "color": [
+    "emotional_storytelling",
+    "cool_cinematic"
+   ],
+   "captions": [
+    10
+   ],
+   "motion": "none or very slow push",
+   "frame": "wide with negative space or tight CU",
+   "silence": "generous",
+   "transitions": "cut, dip to black"
+  },
+  "loneliness": {
+   "asl": [
+    3,
+    6
+   ],
+   "cut": "hold on empty frames, delayed cuts",
+   "music": "single instrument, reverb, or none",
+   "sound": "low-passed distant city, wind, footsteps echo",
+   "color": [
+    "cool_cinematic",
+    "dark_cinematic"
+   ],
+   "captions": [
+    10
+   ],
+   "motion": "static locked-off",
+   "frame": "extreme wide, small figure, back to camera",
+   "silence": "long ambience-only",
+   "transitions": "cut, dissolve"
+  },
+  "hope": {
+   "asl": [
+    2,
+    4
+   ],
+   "cut": "slow then opening up",
+   "music": "minor-to-major lift, piano to strings",
+   "sound": "breath in, light airy swells",
+   "color": [
+    "warm_cinematic",
+    "dreamy_ethereal"
+   ],
+   "captions": [
+    10,
+    2
+   ],
+   "motion": "pull-out reveal, rising tilt",
+   "frame": "light sources, sunrise, eye-level",
+   "silence": "before the lift",
+   "transitions": "dissolve into light"
+  },
+  "trust": {
+   "asl": [
+    2.5,
+    5
+   ],
+   "cut": "calm, eye-contact holds",
+   "music": "warm, simple, unobtrusive",
+   "sound": "clean dialogue, room tone",
+   "color": [
+    "personal_brand",
+    "documentary",
+    "clean_modern"
+   ],
+   "captions": [
+    3,
+    9
+   ],
+   "motion": "minimal",
+   "frame": "MCU eye-level, steady",
+   "silence": "natural pauses kept",
+   "transitions": "cut"
+  },
+  "authority": {
+   "asl": [
+    2,
+    4
+   ],
+   "cut": "decisive cuts on sentence ends",
+   "music": "low strings or minimal pulse",
+   "sound": "clean dialogue, subtle low hits on claims",
+   "color": [
+    "clean_modern",
+    "dark_cinematic"
+   ],
+   "captions": [
+    3,
+    8,
+    9
+   ],
+   "motion": "restrained, precise data callouts",
+   "frame": "MCU, slight low angle, symmetrical",
+   "silence": "beat after big claims",
+   "transitions": "cut"
+  },
+  "luxury": {
+   "asl": [
+    2,
+    4.5
+   ],
+   "cut": "unhurried, cut 1-2 frames after downbeat",
+   "music": "minimal deep house/ambient/strings, 100-118 BPM",
+   "sound": "tactile foley: fabric, glass, metal clicks; airy room",
+   "color": [
+    "luxury_lifestyle",
+    "fashion",
+    "architecture"
+   ],
+   "captions": [
+    2,
+    10
+   ],
+   "motion": "slow push, macro detail, no gimmicks",
+   "frame": "detail macro, symmetry, negative space",
+   "silence": "selective",
+   "transitions": "cut, dissolve, slow push"
+  },
+  "desire": {
+   "asl": [
+    1.5,
+    3
+   ],
+   "cut": "detail inserts, rhythmic",
+   "music": "sensual groove, low end",
+   "sound": "close foley, breath, fabric",
+   "color": [
+    "fashion",
+    "nightlife",
+    "teal_orange"
+   ],
+   "captions": [
+    2
+   ],
+   "motion": "slow-mo, speed ramp into details",
+   "frame": "ECU details, shallow depth",
+   "silence": "rare",
+   "transitions": "ramp, match cut"
+  },
+  "confidence": {
+   "asl": [
+    1.2,
+    2.5
+   ],
+   "cut": "clean jump cuts, punch-ins on claims",
+   "music": "mid-tempo groove 95-115 BPM",
+   "sound": "subtle hits on statements",
+   "color": [
+    "personal_brand",
+    "clean_modern"
+   ],
+   "captions": [
+    1,
+    2
+   ],
+   "motion": "punch-ins 108-115%",
+   "frame": "MCU direct to lens",
+   "silence": "beat after punchline",
+   "transitions": "cut, whip once"
+  },
+  "calm": {
+   "asl": [
+    3,
+    8
+   ],
+   "cut": "minimal",
+   "music": "ambient, 60-80 BPM or none",
+   "sound": "nature/room ambience",
+   "color": [
+    "dreamy_ethereal",
+    "clean_modern"
+   ],
+   "captions": [
+    10,
+    3
+   ],
+   "motion": "static or slow drift",
+   "frame": "wide, balanced",
+   "silence": "ambience-led",
+   "transitions": "dissolve"
+  },
+  "fear": {
+   "asl": [
+    0.8,
+    4
+   ],
+   "cut": "irregular: long dread holds then fast bursts",
+   "music": "atonal drones, sub",
+   "sound": "sub hits, reversed sounds, heartbeat",
+   "color": [
+    "dark_cinematic",
+    "cool_cinematic"
+   ],
+   "captions": [
+    10
+   ],
+   "motion": "handheld, creeping push",
+   "frame": "obscured, off-axis",
+   "silence": "hold before scare",
+   "transitions": "smash cut"
+  },
+  "anger": {
+   "asl": [
+    0.5,
+    1.5
+   ],
+   "cut": "aggressive jump cuts",
+   "music": "distorted, driving",
+   "sound": "impacts, distortion",
+   "color": [
+    "dark_cinematic",
+    "teal_orange"
+   ],
+   "captions": [
+    1
+   ],
+   "motion": "shake, snap zooms",
+   "frame": "tight CU",
+   "silence": "sudden stop",
+   "transitions": "smash, glitch"
+  },
+  "pride": {
+   "asl": [
+    2,
+    4
+   ],
+   "cut": "build to hero moment",
+   "music": "anthemic swell",
+   "sound": "crowd/applause swell, impact on reveal",
+   "color": [
+    "warm_cinematic",
+    "motivational"
+   ],
+   "captions": [
+    5,
+    10
+   ],
+   "motion": "slow-mo hero, push-in",
+   "frame": "low angle hero, wide reveal",
+   "silence": "before the reveal",
+   "transitions": "cut, flash(<=1)"
+  },
+  "intimacy": {
+   "asl": [
+    2.5,
+    5
+   ],
+   "cut": "close, gentle, L-cuts",
+   "music": "soft acoustic or none",
+   "sound": "breath, close dialogue, small foley",
+   "color": [
+    "emotional_storytelling",
+    "warm_cinematic"
+   ],
+   "captions": [
+    10,
+    3
+   ],
+   "motion": "handheld soft",
+   "frame": "CU, shallow focus",
+   "silence": "keep breaths",
+   "transitions": "cut, dissolve"
+  },
+  "playfulness": {
+   "asl": [
+    0.7,
+    1.8
+   ],
+   "cut": "snappy, on beats, reaction gags",
+   "music": "bouncy, 110-130 BPM",
+   "sound": "pops, boings (sparingly), whooshes",
+   "color": [
+    "social_vibrant"
+   ],
+   "captions": [
+    7,
+    4,
+    1
+   ],
+   "motion": "back.out pops, stickers, wiggles",
+   "frame": "mixed, dutch angles ok",
+   "silence": "comic pauses",
+   "transitions": "whip, spin, glitch"
+  }
+ }
+}

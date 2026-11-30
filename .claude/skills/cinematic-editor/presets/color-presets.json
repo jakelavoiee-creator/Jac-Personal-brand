@@ -826,6 +826,76 @@
     "bloom": 0.22,
     "halation": 0.08
    }
+  },
+  "bleach_bypass": {
+   "emotion": "grit, tension, war, raw determination",
+   "use": "sports, motivation montages, gritty documentary, action",
+   "contrast_approach": "1.30 hard, silver-retention feel; deep blacks but crush < 4%",
+   "exposure_approach": "mid 0.40; faces 0.52",
+   "white_balance": "neutral to slightly cool",
+   "highlight_treatment": "hot but rolled, knee 0.80",
+   "shadow_treatment": "dense, desaturated (-50%)",
+   "saturation": "0.55 (silver look)",
+   "palette": "metallic, desaturated with harsh contrast",
+   "skin_tone_treatment": "protected 60%: skin stays human but loses colour",
+   "optional_effects": "grain 0.35, vignette 0.25, no halation",
+   "footage_requirements": "sharp, well-exposed footage with texture; noise becomes very visible",
+   "do_not_use_when": "beauty, luxury, children, food, soft emotional pieces; noisy low-light footage",
+   "correct": {
+    "mid_y": 0.4,
+    "skin_y": 0.52,
+    "wb_strength": 0.8
+   },
+   "look": {
+    "contrast": 1.3,
+    "pivot": 0.42,
+    "rolloff_knee": 0.8,
+    "saturation": 0.55,
+    "sat_shadow_cut": 0.5,
+    "sat_highlight_cut": 0.3,
+    "shadow_tint": [
+     0.004,
+     -0.002
+    ],
+    "skin_protect": 0.6,
+    "skin_sat": 0.8
+   },
+   "finish": {
+    "grain": 0.35,
+    "vignette": 0.25
+   }
+  },
+  "monochrome": {
+   "emotion": "timelessness, memory, seriousness, focus on form and face",
+   "use": "emotional stories, archival/flashback, fashion editorials, quotes",
+   "contrast_approach": "1.15 rich mid-contrast; full tonal range from true black to near white",
+   "exposure_approach": "mid 0.42; faces 0.55 (luminance carries everything)",
+   "white_balance": "corrected before conversion (colour casts change grey mix)",
+   "highlight_treatment": "gentle knee 0.82",
+   "shadow_treatment": "true black with detail",
+   "saturation": "0.0",
+   "palette": "greyscale (optional warm/cool split-tone at <=3%)",
+   "skin_tone_treatment": "skin brightness kept 0.50-0.60 so faces glow",
+   "optional_effects": "grain 0.30, vignette 0.20",
+   "footage_requirements": "strong lighting contrast or texture; flat light makes grey mush",
+   "do_not_use_when": "product colour matters (apparel colourways), brand palettes, food",
+   "correct": {
+    "mid_y": 0.42,
+    "skin_y": 0.55,
+    "wb_strength": 1.0
+   },
+   "look": {
+    "contrast": 1.15,
+    "pivot": 0.42,
+    "rolloff_knee": 0.82,
+    "saturation": 0.0,
+    "skin_protect": 0.0,
+    "skin_sat": 0.0
+   },
+   "finish": {
+    "grain": 0.3,
+    "vignette": 0.2
+   }
   }
  }
 }

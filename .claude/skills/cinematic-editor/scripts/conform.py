@@ -76,6 +76,12 @@ def conform(ws, edl, out, export, dry=False, mezz_only=False, allow_upscale=Fals
         pre = []
         if m["interlaced"]: pre.append("bwdif"); notes.append("deinterlaced")
         if m["hdr"] and not ex["hdr"]: pre.append(TONEMAP); notes.append(f"{m['hdr']} -> SDR tone-map (hable)")
+        if "Apple Log" in (m["log_guess"] or "") and not ex["hdr"] and not c.get("keep_log"):
+            import color as _color
+            cube = Path(tmp) / "applelog_to_709.cube"
+            if not cube.exists(): _color.write_input_cube(cube, "apple_log")
+            pre.append(f"zscale=matrixin=2020_ncl:rangein=limited:range=full,format=gbrpf32le,lut3d=file='{cube}':interp=tetrahedral,zscale=matrix=709:range=limited")
+            notes.append("Apple Log -> Rec.709 input transform (grade on top of this; keep_log:true to skip)")
         if not m["hdr"] and ex["hdr"]: notes.append("SDR source in HDR container (no fake HDR expansion)")
         sfps = m["fps_avg"] or 30
         if sp != 1.0: pre.append(f"setpts=PTS/{sp}"); notes.append(f"speed x{sp}")
