@@ -896,6 +896,48 @@
     "grain": 0.3,
     "vignette": 0.2
    }
+  },
+  "crisp_premium": {
+   "emotion": "premium, confident, clean: expensive-looking without being moody",
+   "use": "talking-head brand videos in mixed indoor light (hotel/gallery/office), product/creator content that must look high-end",
+   "contrast_approach": "1.16 S-curve, pivot 0.40: dense blacks that keep detail (crush < 3%), bright clean mids",
+   "exposure_approach": "faces to 0.55, mids to 0.40 (lifts dim interiors)",
+   "white_balance": "neutral, slightly warm practicals",
+   "highlight_treatment": "soft roll-off knee 0.86, warm (tungsten practicals glow)",
+   "shadow_treatment": "slightly cool and slightly desaturated (-30%)",
+   "saturation": "1.04 overall, skin protected",
+   "palette": "warm highlights / neutral mids / cool-neutral shadows",
+   "skin_tone_treatment": "protected 85% on the 123 deg line",
+   "optional_effects": "clarity (local contrast), CAS sharpen after scaling, fine grain 0.1, vignette 0.18",
+   "footage_requirements": "any; best on 10-bit or clean 8-bit; compressed sources get deblock+denoise first",
+   "do_not_use_when": "a moody/low-key film is wanted (use dark_cinematic); pastel/dreamy brands",
+   "correct": {
+    "mid_y": 0.4,
+    "skin_y": 0.55,
+    "wb_strength": 0.8
+   },
+   "look": {
+    "contrast": 1.16,
+    "pivot": 0.4,
+    "rolloff_knee": 0.86,
+    "saturation": 1.04,
+    "sat_shadow_cut": 0.3,
+    "sat_highlight_cut": 0.1,
+    "shadow_tint": [
+     0.006,
+     -0.004
+    ],
+    "highlight_tint": [
+     -0.008,
+     0.006
+    ],
+    "skin_protect": 0.85,
+    "skin_sat": 1.0
+   },
+   "finish": {
+    "vignette": 0.18,
+    "halation": 0.03
+   }
   }
  }
 }
