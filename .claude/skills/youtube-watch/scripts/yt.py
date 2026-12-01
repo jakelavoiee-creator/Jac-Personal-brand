@@ -95,10 +95,11 @@ def ytdlp():
     # Cloud sessions: YouTube bot-checks server IPs. A logged-in cookies.txt gets past it.
     # YT_COOKIES = the file's contents (environment variable/secret); YT_COOKIES_FILE = a path.
     cookie_file = os.environ.get("YT_COOKIES_FILE")
-    if not cookie_file and os.environ.get("YT_COOKIES"):
+    raw_cookies = os.environ.get("YT_COOKIES") or os.environ.get("YTCOOKIES")
+    if not cookie_file and raw_cookies:
         cookie_file = str(Path.home() / ".cache" / "yt-cookies.txt")
         Path(cookie_file).parent.mkdir(parents=True, exist_ok=True)
-        text = decode_cookies(os.environ["YT_COOKIES"])
+        text = decode_cookies(raw_cookies)
         if not text.startswith("# Netscape"):
             text = "# Netscape HTTP Cookie File\n" + text
         Path(cookie_file).write_text(text)
