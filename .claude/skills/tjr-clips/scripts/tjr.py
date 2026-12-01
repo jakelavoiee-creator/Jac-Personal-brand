@@ -185,8 +185,8 @@ def validate(p, i):
     cap, hook = p.get("caption", ""), p.get("hook", "")
     if "#tjr" not in cap.lower().split() and not re.search(r"#TJR\b", cap):
         errs.append("caption missing #TJR")
-    if not hook:
-        errs.append("no hook title")
+    if p.get("style", "ice") not in STYLES:
+        errs.append(f"style must be one of {list(STYLES)}")
     if len(hook.replace("*", "").split()) > 9:
         warn.append("hook over 9 words - cut it down")
     for field in ("caption", "hook"):
@@ -280,70 +280,156 @@ def esc(s):
     return s.replace("\\", "").replace("{", "(").replace("}", ")")
 
 
-def build_ass(words, dur, hook, censor):
+# Caption looks measured off the reference edits (1080x1920 frame, 1080x1080 picture band at y=420).
+STYLES = {
+    # ice-teal Montserrat, flat, soft shadow, dead center on the face   (ref: tjrsect)
+    "ice":  dict(font="Montserrat ExtraBold", size=92, fill="#74A9AE", sweep=None, outline=0, edge="#0D1A1C",
+                 y=960),
+    # navy -> sky-blue left-to-right fill as the word is spoken          (ref: tjr_luxury)
+    "navy": dict(font="Montserrat ExtraBold", size=92, fill="#172843", sweep="#49AFD2", outline=0,
+                 edge="#000000", y=1075),
+    # condensed deep teal with a thin dark edge                          (ref: tjr.clips02)
+    # white heavy with black edge, a touch smaller, sits mid-frame      (ref: tjr2cold)
+    "white": dict(font="Montserrat ExtraBold", size=84, fill="#FFFFFF", sweep=None, outline=5, edge="#000000",
+                  y=960),
+    "teal": dict(font="Anton", size=104, fill="#0A8FA8", sweep=None, outline=2.5, edge="#062A33", y=960),
+}
+
+
+def build_ass(words, dur, style, censor):
+    """One word on screen at a time, centered on the face, all caps."""
     t = clips.ass_time
-    L = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 0",
+    st_ = STYLES[style]
+    prim = ass_color(st_["fill"])  # \kf: filled part = primary, rest = secondary
+    sec = ass_color(st_["sweep"]) if st_["sweep"] else prim
+    L = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 2",
          "ScaledBorderAndShadow: yes", "", "[V4+ Styles]",
          "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, "
          "Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
          "Alignment, MarginL, MarginR, MarginV, Encoding",
-         f"Style: Cap,Montserrat Black,{CAP_SIZE},{ass_color(WHITE)},{ass_color(WHITE)},{ass_color(BLACK)},"
-         f"{ass_color(BLACK, 0x60)},0,0,0,0,100,100,1,0,1,9,4,2,70,70,{CAP_Y},1",
-         # hook: black text on a white box reads loudest on any footage; green accent word
-         f"Style: Hook,Anton,{HOOK_SIZE},{ass_color(BLACK)},{ass_color(BLACK)},{ass_color(WHITE)},"
-         f"{ass_color(WHITE)},0,0,0,0,100,100,1,0,3,18,0,8,80,80,{HOOK_Y},1",
+         f"Style: Cap,{st_['font']},{st_['size']},{prim},{sec},{ass_color(st_['edge'])},"
+         f"{ass_color('#000000', 0x90)},0,0,0,0,100,100,1,0,1,{st_['outline']},3,5,40,40,0,1",
          "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
-    if hook:
-        h = hook.upper().replace("{", "(").replace("}", ")")
-        parts = h.split()
-        if len(parts) > 4:
-            mid = (len(parts) + 1) // 2
-            h = " ".join(parts[:mid]) + "\\N" + " ".join(parts[mid:])
-        h = re.sub(r"\*([^*]+)\*", lambda m: f"{{\\3c{ass_color(GREEN)}\\c{ass_color(BLACK)}}}"
-                   f"{m.group(1)}{{\\3c{ass_color(WHITE)}}}", h)
-        # pop in over the first 150ms so motion lands in frame 1
-        L.append(f"Dialogue: 1,{t(0)},{t(dur)},Hook,,0,0,0,,"
-                 f"{{\\fscx120\\fscy120\\t(0,150,\\fscx100\\fscy100)}}{h}")
-    for ch in chunks(words):
-        toks = [clean_word(w[2], censor) for w in ch]
-        if not any(toks):
-            continue
-        c_end = min(ch[-1][1] + 0.25, dur)
-        for j, w in enumerate(ch):
-            st = max(w[0] if j else ch[0][0], 0)
-            en = ch[j + 1][0] if j + 1 < len(ch) else c_end
-            if st >= dur or en <= st:
-                continue
-            txt = []
-            for k, tok in enumerate(toks):
-                if k == j:
-                    txt.append(f"{{\\c{ass_color(GREEN)}\\fscx110\\fscy110}}{tok}{{\\c{ass_color(WHITE)}"
-                               f"\\fscx100\\fscy100}}")
-                else:
-                    txt.append(tok)
-            pop = "{\\fscx112\\fscy112\\t(0,90,\\fscx100\\fscy100)}" if j == 0 else ""
-            L.append(f"Dialogue: 0,{t(st)},{t(min(en, dur))},Cap,,0,0,0,,{pop}{' '.join(txt)}")
+    words = [w for w in words if clean_word(w[2], censor)]
+    for i, (ws, we, w) in enumerate(words):
+        if ws >= dur:
+            break
+        nxt = words[i + 1][0] if i + 1 < len(words) else we + 0.3
+        en = min(nxt if nxt - we < 0.6 else we + 0.25, dur)  # hold through tiny gaps, clear on pauses
+        tok = clean_word(w, censor)
+        fx = f"{{\\pos(540,{st_['y']})\\blur0.6\\fad(40,0)\\fscx92\\fscy92\\t(0,90,\\fscx100\\fscy100)"
+        if st_["sweep"]:
+            fx += f"\\kf{max(int((we - ws) * 100), 8)}"
+        L.append(f"Dialogue: 0,{t(ws)},{t(en)},Cap,,0,0,0,,{fx}}}{tok}")
     return "\n".join(L) + "\n"
 
 
 # ------------------------------------------------------------------ cut
 
+GRADE = "eq=contrast=1.12:saturation=1.06:gamma=0.97,unsharp=5:5:0.6"
+
+
 def frame_filter(clip, dur, layout):
+    """'square' (reference look): face-tracked 1:1 picture in a black 9:16 frame.
+    'face': full-height face-tracked 9:16.  'fit': whole 16:9 frame in the band (charts)."""
     w, h = map(int, yt.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                             "stream=width,height", "-of", "csv=p=0", str(clip)]).stdout.strip().split(",")[:2])
-    if w / h <= 9 / 16 + 0.01:
-        return f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1", "native vertical"
     if layout == "fit":
-        return (f"split[a][b];[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
-                f"boxblur=30:3,eq=brightness=-0.28[bg];[b]scale={W}:-2[fg];[bg][fg]overlay=0:(H-h)/2,setsar=1",
-                "fit over blurred fill")
-    crop_w = int(h * 9 / 16) // 2 * 2
-    plan = clips.face_track(clip, dur, w, h, crop_w)
-    x = str(int(plan[-1][1]))
-    for i in range(len(plan) - 2, -1, -1):
-        x = f"if(lt(t,{plan[i + 1][0]:.3f}),{int(plan[i][1])},{x})"
-    return (f"crop={crop_w}:{h}:'{x}':0,scale={W}:{H}:flags=lanczos,setsar=1",
-            f"face-tracked over {len(plan)} shot(s)")
+        return (f"scale={W}:-2,{GRADE},pad={W}:{H}:0:(oh-ih)/2:black,setsar=1", "16:9 fit in black frame")
+    side = min(w, h)
+    crop_w = side if layout == "square" else int(h * 9 / 16) // 2 * 2
+    if w > crop_w:
+        plan = clips.face_track(clip, dur, w, h, crop_w)
+        x = str(int(plan[-1][1]))
+        for i in range(len(plan) - 2, -1, -1):
+            x = f"if(lt(t,{plan[i + 1][0]:.3f}),{int(plan[i][1])},{x})"
+        how = f"face-tracked over {len(plan)} shot(s)"
+    else:
+        x, how = "0", "centered"
+    ch = side if layout == "square" else h
+    y = f"(ih-{ch})/2"
+    if layout == "square":
+        return (f"crop={crop_w}:{ch}:'{x}':{y},scale={W}:{W}:flags=lanczos,{GRADE},"
+                f"pad={W}:{H}:0:420:black,setsar=1", f"1:1 band, {how}")
+    return (f"crop={crop_w}:{h}:'{x}':0,scale={W}:{H}:flags=lanczos,{GRADE},setsar=1", f"full 9:16, {how}")
+
+
+FILM = "eq=contrast=1.16:saturation=0.92:gamma=0.96,vignette=angle=PI/4.5,noise=alls=7:allf=t,unsharp=5:5:0.5"
+
+
+def square_piece(src, ss, dur, dest, face=True):
+    """One shot of the montage: face-tracked 1:1, 1080x1080, film grade, 30fps, no audio."""
+    tmp = dest.with_suffix(".raw.mp4")
+    yt.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{ss:.3f}", "-i", str(src), "-t", f"{dur:.3f}", "-an",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", str(tmp)])
+    w, h = map(int, yt.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                            "stream=width,height", "-of", "csv=p=0", str(tmp)]).stdout.strip().split(",")[:2])
+    side = min(w, h)
+    x = (w - side) // 2
+    if face and w > side:
+        plan = clips.face_track(tmp, dur, w, h, side)
+        x = int(sorted(p_[1] for p_ in plan)[len(plan) // 2])
+    yt.run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-vf",
+            f"crop={side}:{side}:{x}:(ih-{side})/2,scale={W}:{W}:flags=lanczos,{FILM},fps=30,setsar=1",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", str(dest)])
+    tmp.unlink(missing_ok=True)
+
+
+def montage_video(p, clip, dur, work, name):
+    """Hook on camera, then fast cuts through TJR's own lifestyle footage. Returns a silent 1080x1080 mp4."""
+    hook_s = float(p.get("hook_secs", 3.0))
+    step = 60 / float(p["bpm"]) * int(p.get("beats_per_cut", 2)) if p.get("bpm") else float(p.get("cut", 1.2))
+    pools = []
+    for i, b in enumerate(p["broll"]):
+        s0 = yt.parse_time(b["start"])
+        ln = float(b.get("len", 8))
+        pools.append([clips.cut_segment(b["src"], s0, s0 + ln, work, f"{name}.b{i}"), 0.0, ln])
+    pieces, t, k = [], 0.0, 0
+    first = min(hook_s, dur)
+    pieces.append((clip, 0.0, first, True))
+    t = first
+    while t < dur - 0.05:
+        d = min(step, dur - t)
+        pool = pools[k % len(pools)]
+        if pool[1] + d > pool[2]:
+            pool[1] = 0.0
+        pieces.append((pool[0], pool[1], d, True))
+        pool[1] += d + 0.4  # skip a little so repeats of a pool never show the same frames
+        t += d
+        k += 1
+    if p.get("end_on_tjr", True) and dur > hook_s + 4:  # land the final line back on his face
+        tail = min(2.0, step * 2)
+        pieces[-1:] = []
+        while sum(x[2] for x in pieces) > dur - tail + 0.01:
+            pieces.pop()
+        used = sum(x[2] for x in pieces)
+        pieces.append((clip, used, dur - used, True))
+    lst = work / f"{name}.concat.txt"
+    files = []
+    for i, (src, ss, d, face) in enumerate(pieces):
+        f = work / f"{name}.p{i:03d}.mp4"
+        square_piece(src, ss, d, f, face)
+        files.append(f)
+    lst.write_text("".join(f"file '{f.resolve()}'\n" for f in files))
+    out = work / f"{name}.montage.mp4"
+    yt.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(out)])
+    for f in files:
+        f.unlink()
+    for pool in pools:
+        pool[0].unlink(missing_ok=True)
+    lst.unlink()
+    return out, f"montage: {len(pieces)} shots, {step:.2f}s cuts"
+
+
+def audio_filter(p, music_idx):
+    """TJR's voice on top. Optional music under it, ducked whenever he talks."""
+    if not p.get("music"):
+        return "[0:a]loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
+    vol = 10 ** (float(p.get("music_db", -9)) / 20)
+    off = float(p.get("music_start", 0))
+    return (f"[0:a]asplit[v1][v2];[{music_idx}:a]atrim=start={off},asetpts=PTS-STARTPTS,volume={vol:.3f}[m];"
+            f"[m][v1]sidechaincompress=threshold=0.04:ratio=6:attack=15:release=350[md];"
+            f"[v2][md]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
 
 
 def cut_one(p, day_dir, censor):
@@ -354,21 +440,33 @@ def cut_one(p, day_dir, censor):
     work.mkdir(parents=True, exist_ok=True)
     clip = clips.cut_segment(p["src"], start, end, work, name)
     words, how = words_for(clip, work)
-    vf, framing = frame_filter(clip, dur, p.get("layout", "face"))
     ass = work / f"{name}.ass"
-    ass.write_text(build_ass(words, dur, p.get("hook", ""), censor))
-    vf += f",ass='{ass}':fontsdir='{FONTS}'"
+    ass.write_text(build_ass(words, dur, p.get("style", "ice"), censor))
+    subs = f"ass='{ass}':fontsdir='{FONTS}'"
+    inputs = ["-i", str(clip)]
+    if p.get("broll"):
+        vid, framing = montage_video(p, clip, dur, work, name)
+        inputs += ["-i", str(vid)]
+        vgraph = f"[1:v]pad={W}:{H}:0:420:black,setsar=1,{subs}[vout]"
+        music_idx = 2
+    else:
+        vf, framing = frame_filter(clip, dur, p.get("layout", "square"))
+        vgraph = f"[0:v]{vf},{subs}[vout]"
+        music_idx = 1
+    if p.get("music"):
+        inputs += ["-i", str(Path(p["music"]).expanduser())]
     dest = day_dir / f"{name}.mp4"
-    yt.run(["ffmpeg", "-y", "-v", "error", "-i", str(clip), "-filter_complex", vf, "-r", "30",
+    yt.run(["ffmpeg", "-y", "-v", "error", *inputs,
+            "-filter_complex", vgraph + ";" + audio_filter(p, music_idx),
+            "-map", "[vout]", "-map", "[aout]", "-t", f"{dur:.3f}", "-r", "30",
             "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
-            "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-            "-movflags", "+faststart", str(dest)])
-    cover = day_dir / f"{name}.cover.jpg"  # this clip's own frame + hook: matching, never repeated
+            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(dest)])
+    cover = day_dir / f"{name}.cover.jpg"  # this clip's own frame: matching, never repeated
     yt.run(["ffmpeg", "-y", "-v", "error", "-ss", str(min(p.get("cover_at", 0.6), dur - 0.1)), "-i", str(dest),
             "-frames:v", "1", "-q:v", "2", str(cover)])
     sheet = work / f"{name}.preview.jpg"
     yt.run(["ffmpeg", "-y", "-v", "error", "-i", str(dest), "-vf",
-            f"fps={5 / dur:.4f},scale=216:-2,tile=5x1:padding=6", "-frames:v", "1", str(sheet)])
+            f"fps={8 / dur:.4f},scale=216:-2,tile=8x1:padding=6", "-frames:v", "1", str(sheet)])
     clip.unlink(missing_ok=True)
     print(f"[cut] {name}: {dur:.1f}s, {framing}, captions: {how}", file=sys.stderr)
     return dest, cover, sheet, dur

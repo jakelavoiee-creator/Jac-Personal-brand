@@ -106,6 +106,8 @@ def ytdlp():
         os.chmod(cookie_file, 0o600)
     if cookie_file:
         cmd += ["--cookies", cookie_file]
+    else:  # no cookies: these clients usually clear the bot check (needs a JS runtime: pip install deno)
+        cmd += ["--extractor-args", "youtube:player_client=default,mweb,web_safari"]
     return cmd
 
 
