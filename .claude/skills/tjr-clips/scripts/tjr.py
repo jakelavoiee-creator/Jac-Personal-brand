@@ -321,7 +321,7 @@ def esc(s):
 # Caption looks measured off the reference edits (1080x1920 frame, 1080x1080 picture band at y=420).
 STYLES = {
     # ice-teal Montserrat, flat, soft shadow, dead center on the face   (ref: tjrsect)
-    "ice":  dict(font="Montserrat ExtraBold", size=92, fill="#74A9AE", sweep=None, outline=0, edge="#0D1A1C",
+    "ice":  dict(font="Montserrat ExtraBold", size=112, fill="#74A9AE", sweep=None, outline=0, edge="#0D1A1C",
                  y=960),
     # navy -> sky-blue left-to-right fill as the word is spoken          (ref: tjr_luxury)
     "navy": dict(font="Montserrat ExtraBold", size=92, fill="#172843", sweep="#49AFD2", outline=0,
@@ -334,7 +334,7 @@ STYLES = {
 }
 
 
-def build_ass(words, dur, style, censor):
+def build_ass(words, dur, style, censor, hook_title=""):
     """One word on screen at a time, centered on the face, all caps."""
     t = clips.ass_time
     st_ = STYLES[style]
@@ -347,7 +347,13 @@ def build_ass(words, dur, style, censor):
          "Alignment, MarginL, MarginR, MarginV, Encoding",
          f"Style: Cap,{st_['font']},{st_['size']},{prim},{sec},{ass_color(st_['edge'])},"
          f"{ass_color('#000000', 0x90)},0,0,0,0,100,100,1,0,1,{st_['outline']},3,5,40,40,0,1",
+         f"Style: Hook,Montserrat ExtraBold,58,{ass_color('#FFFFFF')},{ass_color('#FFFFFF')},{ass_color('#000000')},"
+         f"{ass_color('#000000', 0x90)},0,0,0,0,100,100,1,0,1,0,2,5,90,90,0,1",
          "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
+    if hook_title:  # sits in the black bar above the picture, so it never covers TJR
+        ht = re.sub(r"\*([^*]+)\*", lambda m: f"{{\\c{ass_color(st_['sweep'] or st_['fill'])}}}{m.group(1)}"
+                    f"{{\\c{ass_color('#FFFFFF')}}}", hook_title.upper().replace("{", "(").replace("}", ")"))
+        L.append(f"Dialogue: 1,{t(0)},{t(min(3.0, dur))},Hook,,0,0,0,,{{\\pos(540,300)\\fad(0,200)}}{ht}")
     words = [w for w in words if clean_word(w[2], censor)]
     for i, (ws, we, w) in enumerate(words):
         if ws >= dur:
@@ -367,7 +373,7 @@ def build_ass(words, dur, style, censor):
 GRADE = "eq=contrast=1.12:saturation=1.06:gamma=0.97,unsharp=5:5:0.6"
 
 
-def frame_filter(clip, dur, layout):
+def frame_filter(clip, dur, layout, zoom=None):
     """'square' (reference look): face-tracked 1:1 picture in a black 9:16 frame.
     'face': full-height face-tracked 9:16.  'fit': whole 16:9 frame in the band (charts)."""
     w, h = map(int, yt.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -386,10 +392,57 @@ def frame_filter(clip, dur, layout):
         x, how = "0", "centered"
     ch = side if layout == "square" else h
     y = f"(ih-{ch})/2"
+    zw, zh = (W, W) if layout == "square" else (W, H)
+    zf = (f",scale=w='2*trunc({zw}*({zoom})/2)':h='2*trunc({zh}*({zoom})/2)':eval=frame:flags=lanczos,"
+          f"crop={zw}:{zh}:(iw-{zw})/2:(ih-{zh})/2") if zoom else ""
     if layout == "square":
-        return (f"crop={crop_w}:{ch}:'{x}':{y},scale={W}:{W}:flags=lanczos,{GRADE},"
+        return (f"crop={crop_w}:{ch}:'{x}':{y},scale={W}:{W}:flags=lanczos{zf},{GRADE},"
                 f"pad={W}:{H}:0:420:black,setsar=1", f"1:1 band, {how}")
-    return (f"crop={crop_w}:{h}:'{x}':0,scale={W}:{H}:flags=lanczos,{GRADE},setsar=1", f"full 9:16, {how}")
+    return (f"crop={crop_w}:{h}:'{x}':0,scale={W}:{H}:flags=lanczos{zf},{GRADE},setsar=1", f"full 9:16, {how}")
+
+
+def tighten(clip, words, work, name, gap=0.4, pad=0.12):
+    """Drop silences longer than `gap` (never inside a word). Returns new clip, remapped words, cut times."""
+    keep, a = [], 0.0
+    for (s0, e0, _), (s1, _, _) in zip(words, words[1:]):
+        if s1 - e0 > gap:
+            keep.append((a, e0 + pad))
+            a = s1 - pad
+    dur = float(yt.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                        str(clip)]).stdout.strip())
+    keep.append((a, dur))
+    if len(keep) == 1:
+        return clip, words, []
+    parts, labels = [], ""
+    for i, (x0, x1) in enumerate(keep):
+        parts.append(f"[0:v]trim={x0:.3f}:{x1:.3f},setpts=PTS-STARTPTS[v{i}];"
+                     f"[0:a]atrim={x0:.3f}:{x1:.3f},asetpts=PTS-STARTPTS[a{i}]")
+        labels += f"[v{i}][a{i}]"
+    out = work / f".{name}.tight.mp4"
+    yt.run(["ffmpeg", "-y", "-v", "error", "-i", str(clip), "-filter_complex",
+            ";".join(parts) + f";{labels}concat=n={len(keep)}:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-c:a", "aac", "-b:a", "256k", str(out)])
+    shift, cuts, new, t_acc = [], [], [], 0.0
+    for x0, x1 in keep:
+        shift.append((x0, x1, t_acc - x0))
+        t_acc += x1 - x0
+        cuts.append(t_acc)
+    for ws, we, w in words:
+        for x0, x1, d in shift:
+            if x0 - 1e-3 <= ws <= x1:
+                new.append((ws + d, min(we, x1) + d, w))
+                break
+    clip.unlink(missing_ok=True)
+    return out, new, cuts[:-1]
+
+
+def zoom_expr(cuts, dur, every=5.0, amount=1.08):
+    """Alternate 1.00 / 1.08 at each jump cut (or every ~5s with no cuts): punch-ins that read as intentional."""
+    marks = [c for c in cuts if c > 1.0] or [every * k for k in range(1, int(dur // every) + 1)]
+    expr = f"{amount if len(marks) % 2 else 1.0}"
+    for i in range(len(marks) - 1, -1, -1):
+        expr = f"if(lt(t,{marks[i]:.3f}),{amount if i % 2 else 1.0},{expr})"
+    return expr
 
 
 FILM = "eq=contrast=1.16:saturation=0.92:gamma=0.96,vignette=angle=PI/4.5,noise=alls=7:allf=t,unsharp=5:5:0.5"
@@ -478,8 +531,15 @@ def cut_one(p, day_dir, censor):
     work.mkdir(parents=True, exist_ok=True)
     clip = clips.cut_segment(p["src"], start, end, work, name)
     words, how = words_for(clip, work)
+    cuts = []
+    if p.get("tighten", True) and not p.get("broll") and len(words) > 2:
+        clip, words, cuts = tighten(clip, words, work, name)
+        dur = float(yt.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                            str(clip)]).stdout.strip())
+        how += f", {len(cuts)} silence cut(s)"
     ass = work / f"{name}.ass"
-    ass.write_text(build_ass(words, dur, p.get("style", "ice"), censor))
+    ass.write_text(build_ass(words, dur, p.get("style", "ice"), censor,
+                             p.get("hook", "") if p.get("hook_title") else ""))
     subs = f"ass='{ass}':fontsdir='{FONTS}'"
     inputs = ["-i", str(clip)]
     if p.get("broll"):
@@ -488,7 +548,8 @@ def cut_one(p, day_dir, censor):
         vgraph = f"[1:v]pad={W}:{H}:0:420:black,setsar=1,{subs}[vout]"
         music_idx = 2
     else:
-        vf, framing = frame_filter(clip, dur, p.get("layout", "square"))
+        zoom = zoom_expr(cuts, dur) if p.get("zoom", True) else None
+        vf, framing = frame_filter(clip, dur, p.get("layout", "square"), zoom)
         vgraph = f"[0:v]{vf},{subs}[vout]"
         music_idx = 1
     if p.get("music"):
@@ -537,7 +598,7 @@ def cmd_cut(a):
                      "source_title": p.get("source_title", ""),
                      "source": f"https://youtu.be/{vid}?t={s}" if yt.is_url(p["src"]) else p["src"],
                      "start": p["start"], "end": p["end"], "hook": p.get("hook", "").replace("*", ""),
-                     "caption": p["caption"], "yt_title": p.get("yt_title") or p.get("hook", "").replace("*", "")})
+                     "caption": p["caption"], "score": p.get("score", ""), "reason": p.get("reason", ""), "yt_title": p.get("yt_title") or p.get("hook", "").replace("*", "")})
         mf.write_text(json.dumps(rows, indent=1))
     write_manifest(day_dir, rows)
 
@@ -545,7 +606,8 @@ def cmd_cut(a):
 def write_manifest(day_dir, rows):
     (day_dir / "manifest.json").write_text(json.dumps(rows, indent=1))
     with open(day_dir / "manifest.csv", "w", newline="") as fh:
-        cols = ["n", "file", "cover", "seconds", "source", "start", "end", "hook", "yt_title", "caption",
+        cols = ["n", "file", "cover", "seconds", "score", "reason", "source", "start", "end", "hook", "yt_title",
+                "caption", "views_48h", "payout",
                 "tiktok_url", "shorts_url", "reels_url", "submitted"]
         wr = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
         wr.writeheader()
@@ -556,6 +618,7 @@ def write_manifest(day_dir, rows):
     for r in rows:
         md += [f"## {r['n']:02d}. {r['hook']}", f"- **File:** `{r['file']}`  (cover: `{r['cover']}`, {r['seconds']}s)",
                f"- **Source:** {r['source']}  `{r['start']} -> {r['end']}`",
+               f"- **Score:** {r.get('score', '')}/10 - {r.get('reason', '')}",
                f"- **Shorts title:** {r['yt_title']} #TJR", "- **Caption (TikTok / Reels / Shorts description):**",
                "", "```", r["caption"], "```", ""]
     (day_dir / "CLIPS.md").write_text("\n".join(md))
