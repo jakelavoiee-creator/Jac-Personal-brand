@@ -55,6 +55,44 @@ def ass_color(hex_rgb, alpha=0):
     return f"&H{alpha:02X}{b}{g}{r}".upper()
 
 
+# ------------------------------------------------------------------ source quality (locked: 1080p or 4K only)
+
+FMT = "bv*[height>=1080][height<=2160]+ba/b[height>=1080][height<=2160]"
+
+
+def cut_segment_hq(src, start, end, work, name):
+    """Like clips.cut_segment, but only 1080p-4K sources. Lower quality = hard stop, never a silent fallback."""
+    dur = end - start
+    raw = work / f".{name}.src.mp4"
+    if yt.is_url(src):
+        r = subprocess.run(yt.ytdlp() + ["-f", FMT, "-S", "res:2160,fps,vcodec:avc", "--merge-output-format", "mp4",
+                                         "--download-sections", f"*{start:.2f}-{end:.2f}",
+                                         "--force-keyframes-at-cuts", "-o", str(raw), "--force-overwrites", src],
+                           capture_output=True, text=True)
+        if r.returncode or not raw.exists():
+            last = (r.stderr.strip().splitlines() or ["?"])[-1]
+            raise RuntimeError(f"no 1080p/4K stream for {src} ({last}). Sign-in cookies (YT_COOKIES) unlock HD.")
+        src_video, ss = raw, 0.0
+    else:
+        src_video, ss = Path(src), start
+    hgt = int(yt.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=height",
+                      "-of", "csv=p=0", str(src_video)]).stdout.strip().split(",")[0])
+    wid = int(yt.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width",
+                      "-of", "csv=p=0", str(src_video)]).stdout.strip().split(",")[0])
+    if min(hgt, wid) < 1080:
+        raw.unlink(missing_ok=True)
+        raise RuntimeError(f"{src} is {wid}x{hgt} - below 1080p, rejected")
+    clip = work / f".{name}.cut.mp4"
+    yt.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{ss:.3f}", "-i", str(src_video), "-t", f"{dur:.3f}",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-c:a", "aac", "-b:a", "256k", str(clip)])
+    raw.unlink(missing_ok=True)
+    print(f"[source] {wid}x{hgt}", file=sys.stderr)
+    return clip
+
+
+clips.cut_segment = cut_segment_hq  # every download in this pipeline goes through the HD gate
+
+
 # ------------------------------------------------------------------ pull
 
 def cmd_pull(a):
@@ -490,7 +528,7 @@ def cmd_cut(a):
             continue
         try:
             dest, cover, sheet, dur = cut_one(p, day_dir, not a.no_censor)
-        except subprocess.CalledProcessError as e:
+        except (subprocess.CalledProcessError, RuntimeError) as e:
             print(f"[cut] FAILED {p['name']}: {e}", file=sys.stderr)
             continue
         vid = clips.video_id(p["src"])

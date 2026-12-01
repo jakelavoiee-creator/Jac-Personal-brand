@@ -15,6 +15,9 @@ Trading-floor energy: loud, confident, funny, and always on TJR's side. Every cl
 - **Audio** is normalized to -14 LUFS. The cover is this clip's own frame with the hook, so it always matches and never repeats.
 - **Nothing else is added:** no logos, watermarks, music, AI visuals or channel names.
 
+## Source quality (locked)
+1080p or 4K sources only. Anything lower is rejected, never upscaled. Export is always 1080×1920 (the max TikTok, Shorts and Reels serve), so 4K sources get downscaled sharp.
+
 ## Pipeline
 `T=.claude/skills/tjr-clips/scripts/tjr.py`. Outputs go to `./tjr-clips/`.
 1. `python3 $T pull` lists the latest uploads and streams from @TJRTrades and @TRichesTrades and writes `sources.json`.
