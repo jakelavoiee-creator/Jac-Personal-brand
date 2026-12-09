@@ -53,7 +53,7 @@ function config(a, mode) {
   if ((a.text || a.phrases) && !fs.existsSync(font)) throw new Error(`Font not found: ${font}`);
   const look = resolveLook(a.look);
   return { mode, bpm, effBpm, bars, beats, fps, frames, width, height, look: path.basename(look, '.frag'), lookPath: look, particles: fs.existsSync(look.replace(/\.frag$/, '.particles.vert')), image: a.image ? path.resolve(a.image) : null,
-    text: a.text ? String(a.text) : '', phrases: String(a.phrases || (fs.readFileSync(look, 'utf8').match(/^\/\/ phrases:\s*(.+)$/m) || [0, ''])[1]).trim(), font, fontWeight: +(a.weight || 900), textWidth: +(a['text-width'] || 0.74) };
+    text: a.text ? String(a.text) : '', sdf: /^\/\/ sdf:\s*on/m.test(fs.readFileSync(look, 'utf8')), phrases: String(a.phrases || (fs.readFileSync(look, 'utf8').match(/^\/\/ phrases:\s*(.+)$/m) || [0, ''])[1]).trim(), font, fontWeight: +(a.weight || 900), textWidth: +(a['text-width'] || 0.74) };
 }
 
 function serve(cfg) {

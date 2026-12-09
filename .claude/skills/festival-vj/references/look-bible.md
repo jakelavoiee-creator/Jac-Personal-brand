@@ -42,4 +42,6 @@ Suggested 90-min run (VJ's call): 01/02 (0–20 min) → 03 (20–35) → 04/05 
 | 12 | ✅ v1 locked (4K @124) | BLG Genesis: 120k GPU particles (85% homed in BLG, 15% dust/orbs), abyss + neural filaments, spiral converge bars 5-8, lock = drop on bar 9, dissolve bars 13-16; pulse → quake grammar; rays 0.045, solid 0.3 |
 | 13 | ✅ v1 locked | BLG Stripes: 6 rows alternating L/R, quarter-word step per kick (snap ease), bars 13-16 8th steps + tears + quake; scheme rotates per phrase (black/blue, blue/white, violet/cyan, amber) |
 | 14 | ✅ v1 locked | BLG Words: B·L·G·BLG / ALL I WANT IS BLG / ALL I NEED IS BLG; drop = 8th-note letters, style flips ≤ 1/beat; letters 70% height, words 80% width; hypnotic rings |
+| 15 | ✅ v1 locked | BLG Sandstorm: 200k grains ×3 streak taps, tension palette; storm → bottom-up settle (build) → sun-flare drop + starburst → crimson sculpture w/ blue rim → left→right erosion. `--text BLG` |
+| 16 | ✅ v1 locked | Hedra Star (non-BLG, from client clip ref11 hedrabionics): blown-out 4-point astroid star, crystal core, solid black lenses w/ moiré rims rising from below, white slam on drop / even kicks, crimson+blue fringe, eclipse outro |
 | 02–10 | open | none yet |

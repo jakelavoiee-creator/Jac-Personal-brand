@@ -27,6 +27,8 @@ You are continuing work started in a cloud session. Read this first, then `.clau
 | 11 Signal Hijack (BLG glitch) | `looks/11-blg-glitch.frag` | rendered 4K @128 (magenta/cyan peak ID) |
 | 13 BLG Stripes | `looks/13-blg-stripes.frag` | locked; render 4K here (`render --look 13-blg-stripes`) |
 | 14 BLG Words | `looks/14-blg-words.frag` | locked; render 4K here (`render --look 14-blg-words`) |
+| 15 BLG Sandstorm | `looks/15-blg-sandstorm.frag` + `.particles.vert` | locked; render 4K here (`render --look 15-blg-sandstorm --text BLG`): heavy (600k points) |
+| 16 Hedra Star | `looks/16-hedra-star.frag` | locked; render 4K here (`render --look 16-hedra-star`) |
 | 12 BLG Genesis | `looks/12-blg-genesis.frag` + `.particles.vert` | locked; 4K render @124 was running in the cloud. **Re-render it here** |
 
 Engine features: seam check (frame N = frame 0), `--text` wordmark texture, GPU particle pass (`NAME.particles.vert`, 120k points),

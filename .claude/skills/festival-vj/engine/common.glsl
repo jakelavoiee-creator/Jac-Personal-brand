@@ -19,6 +19,7 @@ uniform float uHasParticles;
 uniform float uCount;     // particle count (vertex stage)
 uniform sampler2D uAtlas; // --phrases atlas: one band per phrase (band aspect 3.556:1), see phrase()
 uniform float uAtlasN;    // number of phrases
+uniform sampler2D uAtlasSDF; // signed distance of the atlas (looks with a `// sdf: on` line), see phraseSDF()
 uniform float uAtlasW[16];// ink width of each phrase as a fraction of its band width
 
 #ifdef VJ_FRAGMENT
@@ -81,6 +82,14 @@ vec2 phraseUV(int i, vec2 uv, float fill, float maxH) {
   float bandAsp = 3.5556, asp = uRes.x / uRes.y;
   float S = min(fill / max(uAtlasW[i], 1e-3), maxH * bandAsp / (0.7 * asp));
   return vec2((uv.x - 0.5) / S + 0.5, (uv.y - 0.5) * bandAsp / (asp * S) + 0.5);
+}
+// Signed distance to phrase i's ink, in band-width units (negative inside). Valid anywhere (box-extended outside the band).
+float phraseSDF(int i, vec2 b) {
+  vec2 cb = clamp(b, vec2(0.001), vec2(0.999));
+  float raw = textureLod(uAtlasSDF, vec2(cb.x, 1.0 - (float(i) + 1.0 - cb.y) / uAtlasN), 0.0).r;
+  float d = (raw - 0.5) * 96.0 / 1024.0;          // px → band widths (SDF texture is 1024 px wide)
+  vec2 o = (b - cb) * vec2(1.0, 1.0 / 3.5556);   // outside the band: add the box distance (y in band-width units)
+  return d + length(o);
 }
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
