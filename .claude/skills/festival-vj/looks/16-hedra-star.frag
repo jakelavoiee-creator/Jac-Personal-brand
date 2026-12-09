@@ -24,7 +24,7 @@ float kick(float bp, float rel) { return (1.0 - exp(-bp * 40.0)) * exp(-bp * rel
 float star(vec2 p, float armLen, float ph) {
   float r = length(p), a = atan(p.y, p.x);
   // fibres: noise in (angle, log radius), periodic in angle and in time
-  float fib = pnoise(vec3(a / TAU * 64.0, log(r + 0.02) * 5.0 - ph * 6.0, ph * 2.0), vec3(64.0, 1e4, 2.0));
+  float fib = pnoise(vec3(a / TAU * 64.0, log(r + 0.02) * 5.0, ph * 6.0), vec3(64.0, 1e4, 6.0));
   fib = 0.6 * fib + 0.4 * pnoise(vec3(a / TAU * 160.0, log(r + 0.02) * 9.0, ph * 3.0 + 7.0), vec3(160.0, 1e4, 3.0));
   vec2 q = abs(p) / armLen;
   float d = pow(sqrt(q.x) + sqrt(q.y), 2.0);
@@ -178,7 +178,7 @@ void main() {
   float lensAmt = clamp(0.95 - 0.25 * E.peak + 0.1 * E.build + 0.5 * E.eclipse, 0.0, 1.0);
   vec2 stp = (q - ctr) / 18.0;
   vec2 s = q; float shaft = 0.0, w = 1.0;
-  float jit = hash12(gl_FragCoord.xy + uFrame);                        // dithered start → no banding
+  float jit = hash12(gl_FragCoord.xy + mod(uFrame, uFrames));                        // dithered start → no banding
   s -= stp * jit;
   for (int k = 0; k < 18; k++) {
     s -= stp;
