@@ -17,10 +17,12 @@ S=.claude/skills/festival-vj/scripts/vj.js
 node $S doctor                                                     # check node / ffmpeg / playwright
 node $S preview --look 01-deep-groove --image vj/input/stage.jpg   # live loop in the browser; edit the .frag + refresh
 node $S still   --look 01-deep-groove --image vj/input/stage.jpg --at 0.25   # one PNG for review (0..1 = loop position)
-node $S render  --look 01-deep-groove --image vj/input/stage.jpg             # 16 bars @128 BPM, 1080p60 H.264 -> vj/out/
+node $S render  --look 01-deep-groove --image vj/input/stage.jpg             # 16 bars @128 BPM, 4K60 H.264 -> vj/out/
+node $S render  --look 11-blg-glitch --text BLG                              # abstract wordmark glitch, no image needed
 ```
 
-Render options: `--bars 8|16|32` · `--bpm 124..128` · `--fps 60` · `--res 1080p|1440p|4k` · `--codec h264|hap|prores`
+Render options: `--bars 8|16|32` · `--bpm 124..128` · `--fps 60` · `--res 4k|1440p|1080p` (default 4k: the venue wall is 3840×2160)
+· `--text BLG` (wordmark, drawn with `assets/fonts/Unbounded.ttf` Black; `--font file.ttf`, `--weight 900`, `--text-width 0.74`) · `--codec h264|hap|prores`
 · `--crf 16` · `--frames 120` (quick partial test) · `--format jpeg` (faster frame transfer) · `--gpu swiftshader` (no-GPU fallback)
 · `--browser msedge|chrome|chromium` (Windows defaults to Edge for the real GPU) · `--force` (skip the seam gate).
 
@@ -44,7 +46,7 @@ At 124 BPM it rounds to 1858 frames (effective 123.996 BPM). The loop stays exac
 - Buildups: `ramp()` (= uPhase) rises 0→1 and snaps back at the seam. That snap is the drop, so put a white flash or a cut at `uPhase≈0`.
 - Never `uFrame`-driven motion (grain seeding only). Never `fract(uBeat * x)` for non-integer x.
 
-## LED-wall rules (New City Gas: 16:9, large LED wall, dark room)
+## LED-wall rules (New City Gas: 3840×2160 16:9 LED wall, dark room)
 
 - **Deep blacks.** Finish every look with `aces()` → `vignette()` → `crushBlacks(col, 0.01–0.02)` → `grain()` (grain is luma-weighted so black stays 0). At least 25% of the frame should sit near black in warm-up looks so the wall reads as depth, not a grey glow.
 - **Contrast over detail.** LED pixel pitch eats fine texture. Favour bold shapes, beams and shockwaves over 1-px lines. Min line width ≈ 3 px at 1080p.
@@ -56,12 +58,14 @@ At 124 BPM it rounds to 1858 frames (effective 123.996 BPM). The loop stays exac
 
 - Windows + Intel integrated graphics: the default `msedge` + `--use-angle=d3d11` uses the real GPU. `vj.js` prints the GPU name at start. If it says "SwiftShader", the GPU was not picked up (try `--browser chrome`, or update the Intel driver).
 - Heavy look too slow? Render `--res 1080p` (not 4k), use `--format jpeg`, and cap per-pixel loops at roughly 64 texture taps.
-- Iterate in `preview` (real-time) and `still`; only `render` once approved.
+- Iterate in `preview` (real-time) and `still --res 1080p` (looks are resolution-independent); only `render` at 4K once approved.
+- `--image` is optional. Abstract looks run without one (the plate is black). Text looks read `uText` (screen-aligned mask, mipmapped: `textureLod(uText, uv, 6.)` = glow).
 
 ## Files
 
 - `engine/common.glsl`: uniforms + loop-safe helpers + LED finishing. Shared by every look.
 - `engine/index.html`: WebGL2 page (deterministic `vj.frame(i)`, `vj.seamDiff()`, live preview HUD with bar/beat counter).
-- `looks/*.frag`: one file per look. Copy `01-deep-groove.frag` as the template.
+- `looks/*.frag`: one file per look. Copy `01-deep-groove.frag` (image look) or `11-blg-glitch.frag` (abstract + wordmark) as the template.
+- `assets/fonts/`: bundled Unbounded (SIL OFL, free for commercial use), so the wordmark renders identically on every machine.
 - `references/look-bible.md`: the 10-look pack spec (energy curve, zones, palettes, motion budgets) + status/lock table.
 - `scripts/vj.js`: CLI (doctor / preview / still / render).

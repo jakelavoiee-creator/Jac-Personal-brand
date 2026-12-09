@@ -12,6 +12,8 @@ uniform float uBeat;      // 0..beats across the loop (64 beats = 16 bars)
 uniform float uBeats;     // total beats in the loop
 uniform float uFrame;     // integer frame index
 uniform float uFrames;    // total frames in the loop
+uniform sampler2D uText;  // --text wordmark mask, screen-aligned (r = coverage), mipmapped for glow
+uniform float uHasText;   // 1 when --text was given
 
 out vec4 fragColor;
 

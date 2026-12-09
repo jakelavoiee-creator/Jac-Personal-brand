@@ -56,10 +56,43 @@
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
+  // ---- wordmark texture (--text): drawn once with the bundled font, screen-aligned ----
+  const tcv = document.createElement('canvas');
+  tcv.width = cfg.width; tcv.height = cfg.height;
+  if (cfg.text) {
+    const ff = new FontFace('VJFont', 'url(/font)', { weight: '100 900' });
+    await ff.load(); document.fonts.add(ff);
+    const g = tcv.getContext('2d');
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    let size = cfg.height * 0.5;
+    g.font = `${cfg.fontWeight} ${size}px VJFont`;
+    const m = g.measureText(cfg.text);
+    size *= (cfg.width * cfg.textWidth) / m.width;           // fit to textWidth of screen width
+    size = Math.min(size, cfg.height * 0.42);
+    g.font = `${cfg.fontWeight} ${size}px VJFont`;
+    const mm = g.measureText(cfg.text);
+    const capH = mm.actualBoundingBoxAscent + mm.actualBoundingBoxDescent;
+    const sx = Math.min((cfg.width * cfg.textWidth) / mm.width, 1.6); // stretch wider if the font runs out
+    g.save(); g.translate(cfg.width / 2, cfg.height / 2 + capH / 2 - mm.actualBoundingBoxDescent); g.scale(sx, 1);
+    g.fillText(cfg.text, 0, 0); g.restore();
+  }
+  const ttex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, ttex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tcv);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.activeTexture(gl.TEXTURE0);
+
   const U = n => gl.getUniformLocation(prog, n);
   const u = { res: U('uRes'), image: U('uImage'), imageRes: U('uImageRes'), phase: U('uPhase'), beat: U('uBeat'), beats: U('uBeats'), frame: U('uFrame'), frames: U('uFrames') };
   gl.uniform2f(u.res, cfg.width, cfg.height);
   gl.uniform1i(u.image, 0);
+  gl.uniform1i(U('uText'), 1);
+  gl.uniform1f(U('uHasText'), cfg.text ? 1 : 0);
   gl.uniform2f(u.imageRes, img.naturalWidth, img.naturalHeight);
   gl.uniform1f(u.beats, cfg.beats);
   gl.uniform1f(u.frames, cfg.frames);

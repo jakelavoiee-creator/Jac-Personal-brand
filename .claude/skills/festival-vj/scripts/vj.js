@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // festival-vj: render seamless, beat-locked GLSL loops to MP4 with deterministic frame stepping.
 //
-//   node vj.js render  --look 01-deep-groove --image my.jpg [--bars 16 --bpm 128 --fps 60 --res 1080p]
+//   node vj.js render  --look 01-deep-groove --image my.jpg [--bars 16 --bpm 128 --fps 60 --res 4k|1080p]
+//   node vj.js render  --look 11-blg-glitch --text BLG          (abstract + wordmark, no image needed)
 //   node vj.js preview --look 01-deep-groove --image my.jpg     (live loop in your browser)
 //   node vj.js still   --look 01-deep-groove --image my.jpg --at 0.5   (one PNG at loop position 0..1)
 //
@@ -39,17 +40,20 @@ function resolveLook(look) {
 
 function config(a, mode) {
   const bpm = +(a.bpm || 128), bars = +(a.bars || 16), fps = +(a.fps || 60);
-  const [width, height] = a.width ? [+a.width, +a.height] : RES[String(a.res || '1080p').toLowerCase()] || RES['1080p'];
+  const [width, height] = a.width ? [+a.width, +a.height] : RES[String(a.res || '4k').toLowerCase()] || RES['4k'];
   const beats = bars * 4;
   // Frame count is rounded to a whole number so the loop closes exactly; the effective
   // BPM may differ from the target by a hair (e.g. 124 BPM -> 123.996), never the loop.
   const frames = Math.round((beats * 60 / bpm) * fps);
   const effBpm = beats * 60 / (frames / fps);
   if (!a.look) throw new Error('--look is required');
-  if (!a.image) throw new Error('--image is required');
-  if (!fs.existsSync(a.image)) throw new Error(`Image not found: ${a.image}`);
+  // --image is optional: abstract looks render from pure math (a black 1px plate is served instead).
+  if (a.image && !fs.existsSync(a.image)) throw new Error(`Image not found: ${a.image}`);
+  const font = a.font ? path.resolve(a.font) : path.join(SKILL, 'assets/fonts/Unbounded.ttf');
+  if (a.text && !fs.existsSync(font)) throw new Error(`Font not found: ${font}`);
   const look = resolveLook(a.look);
-  return { mode, bpm, effBpm, bars, beats, fps, frames, width, height, look: path.basename(look, '.frag'), lookPath: look, image: path.resolve(a.image) };
+  return { mode, bpm, effBpm, bars, beats, fps, frames, width, height, look: path.basename(look, '.frag'), lookPath: look, image: a.image ? path.resolve(a.image) : null,
+    text: a.text ? String(a.text) : '', font, fontWeight: +(a.weight || 900), textWidth: +(a['text-width'] || 0.74) };
 }
 
 function serve(cfg) {
@@ -60,6 +64,8 @@ function serve(cfg) {
     if (url === '/' || url === '/index.html') return send(path.join(SKILL, 'engine/index.html'), 'text/html');
     if (url === '/common.glsl') return send(path.join(SKILL, 'engine/common.glsl'), 'text/plain');
     if (url === '/look') return send(cfg.lookPath, 'text/plain'); // re-read each load: edit + refresh in preview
+    if (url === '/image' && !cfg.image) { res.writeHead(200, { 'Content-Type': 'image/png' }); return res.end(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')); }
+    if (url === '/font') return send(cfg.font, 'font/ttf');
     if (url === '/image') return send(cfg.image, mime[path.extname(cfg.image).toLowerCase()] || 'application/octet-stream');
     if (url === '/favicon.ico') { res.writeHead(204); return res.end(); }
     if (url === '/config') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(cfg)); }
@@ -113,12 +119,13 @@ async function render(a) {
   const codec = String(a.codec || 'h264').toLowerCase();
   const ext = codec === 'h264' ? '.mp4' : '.mov';
   const resTag = `${cfg.height}p`.replace('2160p', '4k');
-  const out = path.resolve(a.out || path.join('vj', 'out', `${cfg.look}_${cfg.bars}bars_${Math.round(cfg.bpm)}bpm_${resTag}${cfg.fps}${ext}`));
+  const textTag = cfg.text ? '_' + cfg.text.replace(/[^A-Za-z0-9]+/g, '') : '';
+  const out = path.resolve(a.out || path.join('vj', 'out', `${cfg.look}${textTag}_${cfg.bars}bars_${Math.round(cfg.bpm)}bpm_${resTag}${cfg.fps}${ext}`));
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const limit = a.frames ? Math.min(+a.frames, cfg.frames) : cfg.frames;
   const fmt = a.format === 'jpeg' ? 'jpeg' : 'png';
 
-  console.log(`look      ${cfg.look}\nimage     ${cfg.image}\nloop      ${cfg.bars} bars @ ${cfg.bpm} BPM = ${cfg.frames} frames @ ${cfg.fps} fps (${(cfg.frames / cfg.fps).toFixed(3)} s, effective ${cfg.effBpm.toFixed(3)} BPM)\noutput    ${cfg.width}x${cfg.height} ${codec} -> ${out}`);
+  console.log(`look      ${cfg.look}${cfg.text ? `  text "${cfg.text}"` : ''}\nimage     ${cfg.image || '(none: abstract)'}\nloop      ${cfg.bars} bars @ ${cfg.bpm} BPM = ${cfg.frames} frames @ ${cfg.fps} fps (${(cfg.frames / cfg.fps).toFixed(3)} s, effective ${cfg.effBpm.toFixed(3)} BPM)\noutput    ${cfg.width}x${cfg.height} ${codec} -> ${out}`);
 
   const srv = await serve(cfg);
   const base = `http://127.0.0.1:${srv.address().port}`;
