@@ -14,8 +14,13 @@ uniform float uFrame;     // integer frame index
 uniform float uFrames;    // total frames in the loop
 uniform sampler2D uText;  // --text wordmark mask, screen-aligned (r = coverage), mipmapped for glow
 uniform float uHasText;   // 1 when --text was given
+uniform sampler2D uParticles; // particle pass output (additive, HDR), mipmapped: textureLod(uParticles, uv, 4.) = bloom
+uniform float uHasParticles;
+uniform float uCount;     // particle count (vertex stage)
 
+#ifdef VJ_FRAGMENT
 out vec4 fragColor;
+#endif
 
 #define TAU 6.28318530718
 
@@ -68,9 +73,11 @@ float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 // ---------- finishing (LED-wall safe: deep blacks, no clipping mush) ----------
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 float vignette(vec2 p, float inner, float outer) { return smoothstep(outer, inner, length(p * vec2(0.85, 1.0))); }
+#ifdef VJ_FRAGMENT
 // Grain that is weighted by brightness so true black stays 0 on the LED wall.
 vec3 grain(vec3 col, float amt) {
   float n = hash12(gl_FragCoord.xy + mod(uFrame, uFrames) * 17.13) - 0.5;
   return col + n * amt * smoothstep(0.02, 0.25, luma(col));
 }
+#endif
 vec3 crushBlacks(vec3 col, float floorv) { return max(col - floorv, 0.0) / (1.0 - floorv); }

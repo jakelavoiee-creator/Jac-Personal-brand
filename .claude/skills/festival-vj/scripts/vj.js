@@ -39,7 +39,7 @@ function resolveLook(look) {
 }
 
 function config(a, mode) {
-  const bpm = +(a.bpm || 128), bars = +(a.bars || 16), fps = +(a.fps || 60);
+  const bpm = +(a.bpm || 124), bars = +(a.bars || 16), fps = +(a.fps || 60);
   const [width, height] = a.width ? [+a.width, +a.height] : RES[String(a.res || '4k').toLowerCase()] || RES['4k'];
   const beats = bars * 4;
   // Frame count is rounded to a whole number so the loop closes exactly; the effective
@@ -52,7 +52,7 @@ function config(a, mode) {
   const font = a.font ? path.resolve(a.font) : path.join(SKILL, 'assets/fonts/Unbounded.ttf');
   if (a.text && !fs.existsSync(font)) throw new Error(`Font not found: ${font}`);
   const look = resolveLook(a.look);
-  return { mode, bpm, effBpm, bars, beats, fps, frames, width, height, look: path.basename(look, '.frag'), lookPath: look, image: a.image ? path.resolve(a.image) : null,
+  return { mode, bpm, effBpm, bars, beats, fps, frames, width, height, look: path.basename(look, '.frag'), lookPath: look, particles: fs.existsSync(look.replace(/\.frag$/, '.particles.vert')), image: a.image ? path.resolve(a.image) : null,
     text: a.text ? String(a.text) : '', font, fontWeight: +(a.weight || 900), textWidth: +(a['text-width'] || 0.74) };
 }
 
@@ -63,6 +63,7 @@ function serve(cfg) {
     const send = (file, type) => { res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' }); fs.createReadStream(file).pipe(res); };
     if (url === '/' || url === '/index.html') return send(path.join(SKILL, 'engine/index.html'), 'text/html');
     if (url === '/common.glsl') return send(path.join(SKILL, 'engine/common.glsl'), 'text/plain');
+    if (url === '/particles') return send(cfg.lookPath.replace(/\.frag$/, '.particles.vert'), 'text/plain');
     if (url === '/look') return send(cfg.lookPath, 'text/plain'); // re-read each load: edit + refresh in preview
     if (url === '/image' && !cfg.image) { res.writeHead(200, { 'Content-Type': 'image/png' }); return res.end(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')); }
     if (url === '/font') return send(cfg.font, 'font/ttf');

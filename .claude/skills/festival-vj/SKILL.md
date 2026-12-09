@@ -19,6 +19,7 @@ node $S preview --look 01-deep-groove --image vj/input/stage.jpg   # live loop i
 node $S still   --look 01-deep-groove --image vj/input/stage.jpg --at 0.25   # one PNG for review (0..1 = loop position)
 node $S render  --look 01-deep-groove --image vj/input/stage.jpg             # 16 bars @128 BPM, 4K60 H.264 -> vj/out/
 node $S render  --look 11-blg-glitch --text BLG                              # abstract wordmark glitch, no image needed
+node $S render  --look 12-blg-genesis --text BLG                             # 120k particles in the abyss become BLG
 ```
 
 Render options: `--bars 8|16|32` · `--bpm 124..128` · `--fps 60` · `--res 4k|1440p|1080p` (default 4k: the venue wall is 3840×2160)
@@ -26,7 +27,8 @@ Render options: `--bars 8|16|32` · `--bpm 124..128` · `--fps 60` · `--res 4k|
 · `--crf 16` · `--frames 120` (quick partial test) · `--format jpeg` (faster frame transfer) · `--gpu swiftshader` (no-GPU fallback)
 · `--browser msedge|chrome|chromium` (Windows defaults to Edge for the real GPU) · `--force` (skip the seam gate).
 
-Frame count = round(bars x 4 x 60 / BPM x fps). 16 bars at 128 BPM = 1800 frames = 30.000 s exactly.
+Frame count = round(bars x 4 x 60 / BPM x fps). Default tempo is 124 BPM (melodic house), so 16 bars = 1858 frames. Tell the VJ every loop is 64 beats for Resolume BPM sync.
+16 bars at 128 BPM = 1800 frames = 30.000 s exactly.
 At 124 BPM it rounds to 1858 frames (effective 123.996 BPM). The loop stays exact and the tempo is off by a hair.
 
 ## Workflow (how Claude should run a session)
@@ -50,6 +52,12 @@ It decodes every frame at native fps and uses dense optical flow between consecu
 (10 consecutive frames + flow-direction maps + motion trail and blur composites at the busiest moments).
 Read all three, then write a **motion spec** before building: tempo lock, speed in %-of-width per frame, easing,
 what moves on kick / bar / phrase, colour cycle. Rebuild the motion in your own original look rather than copying the clip's artwork.
+
+## Energy grammar (client direction)
+- Before the build: **pulse** (soft zoom pump on the kick, `kickEnv`).
+- Buildup: **earthquake**, a damped rumble on every kick plus constant jitter rising into the drop (128th-note hashed steps, loop-safe).
+- Drop: one huge hit + light surge, then a quake on every kick.
+- Colour flashes on phrase downbeats, a different colour each time (≤ 3/s).
 
 ## Seamless-loop rules (hard requirements)
 
@@ -80,6 +88,7 @@ what moves on kick / bar / phrase, colour cycle. Rebuild the motion in your own 
 - `engine/common.glsl`: uniforms + loop-safe helpers + LED finishing. Shared by every look.
 - `engine/index.html`: WebGL2 page (deterministic `vj.frame(i)`, `vj.seamDiff()`, live preview HUD with bar/beat counter).
 - `looks/*.frag`: one file per look. Copy `01-deep-groove.frag` (image look) or `11-blg-glitch.frag` (abstract + wordmark) as the template.
+- `looks/NAME.particles.vert` (optional): GPU particle pass. Line 1 `// count: N`; each vertex is one particle, positioned in closed form from `gl_VertexID` + `uPhase` (no simulation state = seamless). Rendered additively to an HDR buffer; the look samples `uParticles` (mipmapped: `textureLod(uParticles, uv, 3.)` = bloom). Template: `12-blg-genesis.particles.vert` (rejection-samples homes inside `uText`, then spiral-converges).
 - `assets/fonts/`: bundled Unbounded (SIL OFL, free for commercial use), so the wordmark renders identically on every machine.
 - `references/look-bible.md`: the 10-look pack spec (energy curve, zones, palettes, motion budgets) + status/lock table.
 - `scripts/vj.js`: CLI (doctor / preview / still / render).

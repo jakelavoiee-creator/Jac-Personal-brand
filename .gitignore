@@ -3,3 +3,7 @@ __pycache__/
 aura-clips/
 node_modules/
 vj/out/
+vj/refs/*.gif
+vj/refs/*.mp4
+vj/refs/*.jpg
+vj/refs/*_motion/
