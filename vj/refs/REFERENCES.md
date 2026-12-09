@@ -30,3 +30,9 @@ Slow organic float as the base layer, light hits on the beat, smear chaos at pea
 - 12 BLG Genesis: particles in the abyss → BLG. Pulse before the build, earthquake through the build and drop.
 
 ## Waiting for: batch 2+ refs → full 90-min storyboard
+
+## Ref 11: hedrabionics clip (51 s, 720×1280 vertical, 30 fps)
+- Monochrome caustic: one giant 4-point star of white light seen through a crystal, ragged dark crystal cluster at the core.
+- Solid black lens blobs swell up from below and eclipse the star; moiré ripple arcs at their rims; small 4-point glints at lens edges.
+- motion.py: constant zoom pump in/out, slow CCW spin, 112 flashes (white-out floods cluster on beats), shake spikes are rare and short.
+- Built as **look 16 Hedra Star** (B&W core, tension palette only in fringe + heat wash).
