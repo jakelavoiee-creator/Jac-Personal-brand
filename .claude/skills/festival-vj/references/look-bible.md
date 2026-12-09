@@ -1,0 +1,37 @@
+# Look bible: New City Gas, 90-min house set
+
+**North star:** *An old Montreal gasworks becoming a festival mainstage.* The night starts as warm industrial
+amber (brick, haze, tungsten) and ends in full mainstage voltage (white lasers, magenta/cyan, gold sparks).
+Everything grows out of the same starting image, so the pack feels like one show rather than ten clips.
+
+**Shared tokens (locked)**
+- Blacks: `#000000` and dominant. Every look has a black floor.
+- Warm family: umber `#2A0D04` · amber `#FF8C29` · gold `#FFDB8C`
+- Cool family (peak only): electric cyan `#19E6FF` · magenta `#FF2BD6` · laser white `#FFF6E8`
+- Motion grammar: drift = 16-bar cycle, swells = 4-bar phrase, hits = beat (kick at beat phase 0)
+- Default export: 16 bars @ 128 BPM, 1080p60 H.264 (CRF 16). Buildups may use 8 bars, peak beds 32.
+
+## Energy curve → pack (10 loops)
+
+| # | Look | Set phase | Energy | Bars | Image role | Hero element (lead) > support > background |
+|---|------|-----------|--------|------|-----------|---------------------------------------------|
+| 01 | **Deep Groove** | warm-up | 2 | 16 | full plate, 2.5D parallax | amber truss beams in haze > image god-rays > dust bokeh |
+| 02 | Golden Hour Fog | warm-up | 3 | 32 | plate dissolved into fog, silhouettes only | low rolling fog bank lit from below > slow sun-disc pulse > embers |
+| 03 | Brick Pulse | groove | 4 | 16 | plate as brick texture on a slow push-in | per-beat light sweep across the wall > kick bloom > haze |
+| 04 | Tunnel Ignition (build) | tension | 6→8 | 8 | plate mapped inside a tunnel | tunnel speed ramps 1x→4x over 8 bars > rising sparks > white snap at seam |
+| 05 | Neon Ascension (build) | tension | 6→9 | 16 | plate darkens to silhouette | cyan/magenta particle streams accelerating upward > strobing volumetric rays (8ths in last 2 bars) |
+| 06 | Kaleido Mainstage (drop) | peak | 10 | 16 | 6-fold kaleidoscope of the plate | 3D kaleido tunnel > chromatic-aberration bass shockwave on every kick > laser fans |
+| 07 | Laser Grid (drop) | peak | 9 | 16 | plate as a reflective floor | perspective laser grid (white + cyan) > beam fans on beats 2 and 4 > star field |
+| 08 | Shockwave Bloom (drop) | peak | 10 | 8 | plate shattered into geometric shards | radial shockwave per kick > hexagon bursts per bar > RGB split |
+| 09 | Afterglow | breakdown | 3 | 32 | plate in slow-motion float | one huge soft beam + lens flare > slow chroma drift > deep black |
+| 10 | Gasworks Logo Sting | any | 7 | 4 | plate + "NEW CITY GAS" type lockup (if venue approves) | type reveal on the downbeat > light sweep > black |
+
+Suggested 90-min run (VJ's call): 01/02 (0–20 min) → 03 (20–35) → 04/05 before each drop → 06/07/08 on drops
+→ 09 in breakdowns → 10 as a 4-bar punctuation at phrase changes.
+
+## Status / locks
+
+| # | Status | Locked decisions |
+|---|--------|------------------|
+| 01 | ✅ v1 rendered | amber ramp, 3-fixture beam rig, beam gain 1.0, drift 0.02, kick glow 8%, vignette floor 0.12 |
+| 02–10 | open | none yet |

@@ -43,3 +43,23 @@ python3 $S/clips.py extract "https://www.youtube.com/watch?v=uL2ztWv70wE" \
   --start 11:17 --end 12:01 --preview                              # clean clip + captions
 ```
 Options: `--frame original` keeps source framing; `--no-captions` gives the raw cut.
+
+### `festival-vj`: seamless beat-locked club visuals from one image
+
+Turns one starting image into a pack of seamless VJ loops (GLSL shader → headless browser → FFmpeg) for LED walls.
+Each loop is locked to the beat (16 bars at 128 BPM = exactly 1800 frames at 60 fps), and frame N equals frame 0, so it loops with no seam.
+Everything is free and runs locally.
+
+**Windows setup (once):** in PowerShell, from this folder:
+```powershell
+powershell -ExecutionPolicy Bypass -File vj\setup-windows.ps1
+```
+This installs Node.js LTS + FFmpeg via winget and runs `npm install`, then a health check. Frames render through Microsoft Edge on your GPU.
+
+**Make a loop:** put your image in `vj\input\`, then:
+```powershell
+node .claude/skills/festival-vj/scripts/vj.js preview --look 01-deep-groove --image vj/input/stage.jpg   # watch it live
+node .claude/skills/festival-vj/scripts/vj.js render  --look 01-deep-groove --image vj/input/stage.jpg   # -> vj\out\*.mp4
+```
+Or just ask Claude: "render look 01 from my image at 4K" / "build look 06, the kaleidoscope drop".
+The 10-look pack plan is in `.claude/skills/festival-vj/references/look-bible.md`.

@@ -1,3 +1,5 @@
 yt-watch/
 __pycache__/
 aura-clips/
+node_modules/
+vj/out/

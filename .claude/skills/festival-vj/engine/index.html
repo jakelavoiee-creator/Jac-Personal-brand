@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>festival-vj</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; }
+  body.preview canvas { width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; margin: auto; position: absolute; inset: 0; }
+  #hud { position: fixed; left: 8px; top: 6px; color: #ffb35c; font: 12px monospace; opacity: .8; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<script>
+// Deterministic renderer: the frame index is the only clock.
+(async () => {
+  const cfg = await (await fetch('/config')).json();
+  const [common, look] = await Promise.all([fetch('/common.glsl').then(r => r.text()), fetch('/look').then(r => r.text())]);
+  const img = new Image();
+  img.src = '/image';
+  await img.decode();
+
+  const cv = document.getElementById('c');
+  cv.width = cfg.width; cv.height = cfg.height;
+  const gl = cv.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true, alpha: false, powerPreference: 'high-performance' });
+  if (!gl) throw new Error('WebGL2 not available');
+
+  const sh = (type, src) => {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  // strip any #version line from the look so authors can paste standalone shaders
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, common + '\n#line 1\n' + look.replace(/^\s*#version.*$/m, '')));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a');
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  const U = n => gl.getUniformLocation(prog, n);
+  const u = { res: U('uRes'), image: U('uImage'), imageRes: U('uImageRes'), phase: U('uPhase'), beat: U('uBeat'), beats: U('uBeats'), frame: U('uFrame'), frames: U('uFrames') };
+  gl.uniform2f(u.res, cfg.width, cfg.height);
+  gl.uniform1i(u.image, 0);
+  gl.uniform2f(u.imageRes, img.naturalWidth, img.naturalHeight);
+  gl.uniform1f(u.beats, cfg.beats);
+  gl.uniform1f(u.frames, cfg.frames);
+  gl.viewport(0, 0, cfg.width, cfg.height);
+
+  function draw(i) {
+    const phase = (i % cfg.frames) / cfg.frames; // frame N === frame 0, exactly
+    gl.uniform1f(u.phase, phase);
+    gl.uniform1f(u.beat, phase * cfg.beats);
+    gl.uniform1f(u.frame, i);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function pixels() {
+    const px = new Uint8Array(cfg.width * cfg.height * 4);
+    gl.readPixels(0, 0, cfg.width, cfg.height, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return px;
+  }
+
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  window.vj = {
+    cfg,
+    renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+    // Render frame i and return it encoded (png = lossless, jpeg = faster).
+    frame(i, type = 'png', q = 0.95) {
+      draw(i); gl.finish();
+      return cv.toDataURL(type === 'jpeg' ? 'image/jpeg' : 'image/png', q).split(',')[1];
+    },
+    // Seam proof: max per-channel difference between frame 0 and frame N (should be 0).
+    seamDiff() {
+      draw(0); const a = pixels(); draw(cfg.frames); const b = pixels();
+      let m = 0; for (let k = 0; k < a.length; k++) { const d = Math.abs(a[k] - b[k]); if (d > m) m = d; }
+      return m;
+    },
+  };
+
+  if (cfg.mode === 'preview') {
+    document.body.classList.add('preview');
+    const hud = document.getElementById('hud');
+    const t0 = performance.now();
+    const loop = () => {
+      const f = Math.floor(((performance.now() - t0) / 1000) * cfg.fps) % cfg.frames;
+      draw(f);
+      const beat = (f / cfg.frames) * cfg.beats;
+      hud.textContent = `${cfg.look}  bar ${Math.floor(beat / 4) + 1}/${cfg.beats / 4}  beat ${Math.floor(beat % 4) + 1}  frame ${f}/${cfg.frames}`;
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }
+  window.vjReady = true;
+})().catch(e => { window.vjError = String(e && e.message || e); document.getElementById('hud').textContent = 'ERROR: ' + window.vjError; console.error(e); });
+</script>
+</body>
+</html>

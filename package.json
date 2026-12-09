@@ -1,0 +1,14 @@
+{
+  "name": "jac-personal-brand-vj",
+  "private": true,
+  "description": "festival-vj: seamless beat-locked LED-wall loops (GLSL -> Playwright -> FFmpeg)",
+  "scripts": {
+    "vj": "node .claude/skills/festival-vj/scripts/vj.js",
+    "vj:doctor": "node .claude/skills/festival-vj/scripts/vj.js doctor",
+    "vj:preview": "node .claude/skills/festival-vj/scripts/vj.js preview --look 01-deep-groove --image vj/input/placeholder-stage.jpg",
+    "vj:render": "node .claude/skills/festival-vj/scripts/vj.js render --look 01-deep-groove --image vj/input/placeholder-stage.jpg"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

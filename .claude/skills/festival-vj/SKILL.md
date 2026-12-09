@@ -1,0 +1,67 @@
+---
+name: festival-vj
+description: Turn one starting image into a pack of seamless, beat-locked festival-stage visual loops (GLSL shaders rendered frame-by-frame to 1080p/4K 60fps MP4) for a VJ to trigger live during a DJ set. Use for "make a VJ loop", "club visuals", "stage visuals from my image", "festival / Tomorrowland-style loop", "buildup / drop visual", "render the next loop in the pack", "make it loop seamlessly at 128 BPM", or any request to design, tweak or export a loop for an LED wall. Free and local: Node + Playwright + FFmpeg, no paid AI video APIs.
+---
+
+# festival-vj: beat-locked LED-wall loops from one image
+
+One starting image becomes a family of looks. Each look is one GLSL fragment shader in `looks/`.
+`scripts/vj.js` renders it frame by frame in a headless browser and pipes the frames into FFmpeg.
+The frame index is the only clock, so a slow laptop renders slower but never drops or blends a frame,
+and frame N is mathematically identical to frame 0. Every export is checked for that before encoding.
+
+## Commands (run from the repo root)
+
+```bash
+S=.claude/skills/festival-vj/scripts/vj.js
+node $S doctor                                                     # check node / ffmpeg / playwright
+node $S preview --look 01-deep-groove --image vj/input/stage.jpg   # live loop in the browser; edit the .frag + refresh
+node $S still   --look 01-deep-groove --image vj/input/stage.jpg --at 0.25   # one PNG for review (0..1 = loop position)
+node $S render  --look 01-deep-groove --image vj/input/stage.jpg             # 16 bars @128 BPM, 1080p60 H.264 -> vj/out/
+```
+
+Render options: `--bars 8|16|32` · `--bpm 124..128` · `--fps 60` · `--res 1080p|1440p|4k` · `--codec h264|hap|prores`
+· `--crf 16` · `--frames 120` (quick partial test) · `--format jpeg` (faster frame transfer) · `--gpu swiftshader` (no-GPU fallback)
+· `--browser msedge|chrome|chromium` (Windows defaults to Edge for the real GPU) · `--force` (skip the seam gate).
+
+Frame count = round(bars x 4 x 60 / BPM x fps). 16 bars at 128 BPM = 1800 frames = 30.000 s exactly.
+At 124 BPM it rounds to 1858 frames (effective 123.996 BPM). The loop stays exact and the tempo is off by a hair.
+
+## Workflow (how Claude should run a session)
+
+1. **Anchor.** Confirm the starting image (`vj/input/`) and which slot in `references/look-bible.md` is being made. Read that slot's spec. It is the north star.
+2. **Write the look** as `looks/NN-name.frag`. The header comment holds: north star (1 line), zones, motion budget, palette hexes. Prelude uniforms and helpers come from `engine/common.glsl`. Do not redeclare them.
+3. **Checkpoint stills** at `--at 0`, `0.25`, `0.5` and `0.75`. Read the PNGs. Critique with Affirm → Delta → Lock: change one thing per round.
+4. **Full render** only after the stills are approved. The CLI prints the seam diff, and it must read `0 (perfect loop)`.
+5. **Lock.** Record approved looks in the look bible's status table so later rounds never re-randomize them.
+
+## Seamless-loop rules (hard requirements)
+
+- Time comes only from `uPhase` (0..1), `uBeat` (0..beats) or the helpers: `cyc(k)` makes **k whole turns per loop**, `kickEnv(sharp)`, `beatPh()`, `barPh()`.
+  Use whole-number `k`. With 16 bars: `cyc(1.)` = 1 turn per 16 bars, `cyc(4.)` = 1 per 4-bar phrase, `cyc(16.)` = 1 per bar, `cyc(64.)` = 1 per beat.
+- Noise must loop: use `loopFbm(q, per, drift, zPer, oct)` (tiling value noise; whole-number `per`, `drift` and `zPer`), or sample noise on a circle (`cos/sin(cyc(k))`).
+- Particles: position = `fract(seed + uPhase * n)` with whole-number `n`, and wrap them off-screen.
+- Buildups: `ramp()` (= uPhase) rises 0→1 and snaps back at the seam. That snap is the drop, so put a white flash or a cut at `uPhase≈0`.
+- Never `uFrame`-driven motion (grain seeding only). Never `fract(uBeat * x)` for non-integer x.
+
+## LED-wall rules (New City Gas: 16:9, large LED wall, dark room)
+
+- **Deep blacks.** Finish every look with `aces()` → `vignette()` → `crushBlacks(col, 0.01–0.02)` → `grain()` (grain is luma-weighted so black stays 0). At least 25% of the frame should sit near black in warm-up looks so the wall reads as depth, not a grey glow.
+- **Contrast over detail.** LED pixel pitch eats fine texture. Favour bold shapes, beams and shockwaves over 1-px lines. Min line width ≈ 3 px at 1080p.
+- **Flash safety.** Full-frame white strobes ≤ 3 per second (photosensitive-epilepsy guideline). Beat flashes at 128 BPM ≈ 2.1/s are fine. Do not flash on 16th notes.
+- Exports are tagged BT.709 limited range with a keyframe every 0.5 s (instant triggering in Resolume / VDMX / MadMapper).
+  Offer `--codec hap` (.mov) when the VJ runs Resolume: it plays smoother than H.264 when several layers are stacked.
+
+## Performance notes
+
+- Windows + Intel integrated graphics: the default `msedge` + `--use-angle=d3d11` uses the real GPU. `vj.js` prints the GPU name at start. If it says "SwiftShader", the GPU was not picked up (try `--browser chrome`, or update the Intel driver).
+- Heavy look too slow? Render `--res 1080p` (not 4k), use `--format jpeg`, and cap per-pixel loops at roughly 64 texture taps.
+- Iterate in `preview` (real-time) and `still`; only `render` once approved.
+
+## Files
+
+- `engine/common.glsl`: uniforms + loop-safe helpers + LED finishing. Shared by every look.
+- `engine/index.html`: WebGL2 page (deterministic `vj.frame(i)`, `vj.seamDiff()`, live preview HUD with bar/beat counter).
+- `looks/*.frag`: one file per look. Copy `01-deep-groove.frag` as the template.
+- `references/look-bible.md`: the 10-look pack spec (energy curve, zones, palettes, motion budgets) + status/lock table.
+- `scripts/vj.js`: CLI (doctor / preview / still / render).
