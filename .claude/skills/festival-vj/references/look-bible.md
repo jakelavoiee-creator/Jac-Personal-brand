@@ -52,4 +52,6 @@ Suggested 90-min run (VJ's call): 01/02 (0–20 min) → 03 (20–35) → 04/05 
 | 22 | ✅ v1 locked | BLG Supernova: neon filament letters; build = needles of light rushing in; drop = white-hot detonation with volumetric rays, word-shaped + round shockwaves, anamorphic flare; hue rotates per bar; embers afterglow |
 | 23 | ✅ v1 locked | BLG Ink: blood-red + electric-blue inks swirl in black water (3-level domain warp of the BLG mask), knot into the word, blast on the drop, unravel; glowing thin edges, white friction where they touch |
 | 24 | ✅ v1 locked | Flow State (non-BLG): streamline-integrated silk ribbons through a breathing analytic flow field, light pulses along lanes, current strengthens on the build, radial bloom on the drop, palette rotates per bar |
+| 25 | ✅ v1 locked | BLG Molten: white-hot stream pours the letter moulds left→right, metal cools pink→red→dark chrome with sparse molten cracks; drop re-strikes white-hot + spark spray; kicks pulse the cracks; outro melts into drips |
+| 26 | ✅ v1 locked | Aurora (non-BLG, love): pink/blue/red aurora ribbons with ray striations and dark gaps over mountains + rippled lake; build grows them; drop = zenith corona; hue rotates per bar in the peak |
 | 02–10 | open | none yet |

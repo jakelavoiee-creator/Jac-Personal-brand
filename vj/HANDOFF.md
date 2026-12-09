@@ -37,6 +37,8 @@ You are continuing work started in a cloud session. Read this first, then `.clau
 | 22 BLG Supernova | `looks/22-blg-supernova.frag` | locked v1; `render --look 22-blg-supernova` |
 | 23 BLG Ink | `looks/23-blg-ink.frag` | locked v1; `render --look 23-blg-ink` |
 | 24 Flow State | `looks/24-flow-state.frag` | locked v1 (non-BLG); `render --look 24-flow-state` |
+| 25 BLG Molten | `looks/25-blg-molten.frag` | locked v1; `render --look 25-blg-molten` |
+| 26 Aurora | `looks/26-aurora.frag` | locked v1 (non-BLG); `render --look 26-aurora` |
 
 Fast preview flags (new): `--res 360p --fps 30 --define TAPS=1 --start 4bar --frames 8bar` = 15 s build→drop→peak highlight without motion blur.
 | 12 BLG Genesis | `looks/12-blg-genesis.frag` + `.particles.vert` | locked; 4K render @124 was running in the cloud. **Re-render it here** |
