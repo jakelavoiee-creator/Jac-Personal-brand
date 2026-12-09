@@ -50,4 +50,6 @@ Suggested 90-min run (VJ's call): 01/02 (0–20 min) → 03 (20–35) → 04/05 
 | 20 | ✅ v1 locked | BLG Liquid: glass vessel letters pumped full of glowing red liquid on each kick (waves, slosh, bubbles, caustics, meniscus); drop = brim surge + splash + electric-blue marbling; drains; mirror floor |
 | 21 | ✅ v1 locked | BLG Cloud: cumulus materialises, condenses into BLG (billows, 4-tap self-shadow, sun-facing silver lining); lightning bolts + internal flashes on the drop/storm; evaporates to empty dusk |
 | 22 | ✅ v1 locked | BLG Supernova: neon filament letters; build = needles of light rushing in; drop = white-hot detonation with volumetric rays, word-shaped + round shockwaves, anamorphic flare; hue rotates per bar; embers afterglow |
+| 23 | ✅ v1 locked | BLG Ink: blood-red + electric-blue inks swirl in black water (3-level domain warp of the BLG mask), knot into the word, blast on the drop, unravel; glowing thin edges, white friction where they touch |
+| 24 | ✅ v1 locked | Flow State (non-BLG): streamline-integrated silk ribbons through a breathing analytic flow field, light pulses along lanes, current strengthens on the build, radial bloom on the drop, palette rotates per bar |
 | 02–10 | open | none yet |

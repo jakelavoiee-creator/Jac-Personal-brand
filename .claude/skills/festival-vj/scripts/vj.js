@@ -4,6 +4,8 @@
 //   node vj.js render  --look 01-deep-groove --image my.jpg [--bars 16 --bpm 128 --fps 60 --res 4k|1080p]
 //   node vj.js render  --look 11-blg-glitch --text BLG          (abstract + wordmark, no image needed)
 //   node vj.js preview --look 01-deep-groove --image my.jpg     (live loop in your browser)
+//   --start 4bar --frames 8bar   render only an excerpt (e.g. build + drop highlight)
+//   --define TAPS=1,FOO=2   inject #defines into the look (e.g. TAPS=1 = no motion blur, fast previews)
 //   node vj.js still   --look 01-deep-groove --image my.jpg --at 0.5   (one PNG at loop position 0..1)
 //
 // Time is frame / frames, never wall-clock. A slow laptop just renders slower; it never drops frames.
@@ -53,7 +55,7 @@ function config(a, mode) {
   if ((a.text || a.phrases) && !fs.existsSync(font)) throw new Error(`Font not found: ${font}`);
   const look = resolveLook(a.look);
   return { mode, bpm, effBpm, bars, beats, fps, frames, width, height, look: path.basename(look, '.frag'), lookPath: look, particles: fs.existsSync(look.replace(/\.frag$/, '.particles.vert')), image: a.image ? path.resolve(a.image) : null,
-    text: a.text ? String(a.text) : '', sdf: /^\/\/ sdf:\s*on/m.test(fs.readFileSync(look, 'utf8')), phrases: String(a.phrases || (fs.readFileSync(look, 'utf8').match(/^\/\/ phrases:\s*(.+)$/m) || [0, ''])[1]).trim(), font, fontWeight: +(a.weight || 900), textWidth: +(a['text-width'] || 0.74) };
+    defines: String(a.define || '').split(',').map(x => x.trim()).filter(Boolean), text: a.text ? String(a.text) : '', sdf: /^\/\/ sdf:\s*on/m.test(fs.readFileSync(look, 'utf8')), phrases: String(a.phrases || (fs.readFileSync(look, 'utf8').match(/^\/\/ phrases:\s*(.+)$/m) || [0, ''])[1]).trim(), font, fontWeight: +(a.weight || 900), textWidth: +(a['text-width'] || 0.74) };
 }
 
 function serve(cfg) {
@@ -125,7 +127,8 @@ async function render(a) {
   const textTag = cfg.text ? '_' + cfg.text.replace(/[^A-Za-z0-9]+/g, '') : '';
   const out = path.resolve(a.out || path.join('vj', 'out', `${cfg.look}${textTag}_${cfg.bars}bars_${Math.round(cfg.bpm)}bpm_${resTag}${cfg.fps}${ext}`));
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  const limit = a.frames ? Math.min(+a.frames, cfg.frames) : cfg.frames;
+  const start = Math.max(0, Math.round(a.start ? (String(a.start).endsWith('bar') ? parseFloat(a.start) * cfg.frames / cfg.bars : +a.start) : 0));   // --start 4bar or a frame index (highlight cuts)
+  const limit = a.frames ? Math.min(String(a.frames).endsWith('bar') ? Math.round(parseFloat(a.frames) * cfg.frames / cfg.bars) : +a.frames, cfg.frames - start) : cfg.frames - start;
   const fmt = a.format === 'jpeg' ? 'jpeg' : 'png';
 
   console.log(`look      ${cfg.look}${cfg.text ? `  text "${cfg.text}"` : ''}\nimage     ${cfg.image || '(none: abstract)'}\nloop      ${cfg.bars} bars @ ${cfg.bpm} BPM = ${cfg.frames} frames @ ${cfg.fps} fps (${(cfg.frames / cfg.fps).toFixed(3)} s, effective ${cfg.effBpm.toFixed(3)} BPM)\noutput    ${cfg.width}x${cfg.height} ${codec} -> ${out}`);
@@ -145,10 +148,10 @@ async function render(a) {
     ff = spawn('ffmpeg', ffmpegArgs(a, cfg, out, fmt === 'jpeg' ? 'mjpeg' : 'png'), { stdio: ['pipe', 'inherit', 'inherit'] });
     const ffDone = new Promise((res, rej) => { ff.on('error', rej); ff.on('close', c => c === 0 ? res() : rej(new Error('ffmpeg exited ' + c))); });
     const t0 = Date.now();
-    let pending = page.evaluate(([i, f]) => window.vj.frame(i, f), [0, fmt]);
+    let pending = page.evaluate(([i, f]) => window.vj.frame(i, f), [start, fmt]);
     for (let i = 0; i < limit; i++) {
       const b64 = await pending;
-      if (i + 1 < limit) pending = page.evaluate(([j, f]) => window.vj.frame(j, f), [i + 1, fmt]); // overlap GPU + encode
+      if (i + 1 < limit) pending = page.evaluate(([j, f]) => window.vj.frame(j, f), [start + i + 1, fmt]); // overlap GPU + encode
       if (!ff.stdin.write(Buffer.from(b64, 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
       if (i % 60 === 59 || i === limit - 1) {
         const el = (Date.now() - t0) / 1000, fpsR = (i + 1) / el;

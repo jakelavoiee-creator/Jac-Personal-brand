@@ -16,6 +16,9 @@ const vec3 BLUE  = vec3(0.12, 0.24, 1.0);
 const vec3 PINK  = vec3(1.0, 0.18, 0.53);
 const vec3 BURG  = vec3(0.29, 0.016, 0.094);
 
+#ifndef TAPS
+#define TAPS 5
+#endif
 mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
 // smooth kick: 0 at the kick, eased attack over ~1/40 beat, exponential release (no stepping)
 float kick(float bp, float rel) { return (1.0 - exp(-bp * 40.0)) * exp(-bp * rel); }
@@ -163,11 +166,11 @@ void main() {
   // 5-tap motion blur over a 180° shutter (half a frame), centred on this frame's time
   float beatPerFrame = uBeats / uFrames;
   vec3 col = vec3(0.0);
-  for (int k = 0; k < 5; k++) {
-    float o = (float(k) / 4.0 - 0.5) * 0.5 * beatPerFrame;
+  for (int k = 0; k < TAPS; k++) {
+    float o = (TAPS > 1 ? float(k) / float(TAPS - 1) - 0.5 : 0.0) * 0.5 * beatPerFrame;
     col += scene(uv0, mod(uBeat + o, uBeats));
   }
-  col /= 5.0;
+  col /= float(TAPS);
 
   // ---- volumetric shafts: light from the core streaming out through gaps in the glass (centre tap only) ----
   float b = uBeat, ph = uPhase;

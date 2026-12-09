@@ -40,7 +40,7 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     return p;
   };
-  const stage = (src, frag) => common.replace('#version 300 es', '#version 300 es\n' + (frag ? '#define VJ_FRAGMENT' : '#define VJ_VERTEX')) + '\n#line 1\n' + src.replace(/^\s*#version.*$/m, '');
+  const stage = (src, frag) => common.replace('#version 300 es', '#version 300 es\n' + (frag ? '#define VJ_FRAGMENT' : '#define VJ_VERTEX') + (cfg.defines || []).map(d => '\n#define ' + d.replace('=', ' ')).join('')) + '\n#line 1\n' + src.replace(/^\s*#version.*$/m, '');
   // strip any #version line from the look so authors can paste standalone shaders
   const prog = link('#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}', stage(look, true));
   let pprog = null, pvao = null, pfbo = null, ptex = null;

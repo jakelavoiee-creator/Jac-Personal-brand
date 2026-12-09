@@ -10,7 +10,9 @@
 // Palette: black · burgundy #4A0418 · blood red #E0102F · hot pink #FF2E88 · soft pink #FF9EC8 · electric blue #1E3CFF · white-hot
 // Phrase ids: 0 B · 1 L · 2 G · 3 BLG · 4 ALL · 5 I · 6 WANT · 7 NEED · 8 IS
 
+#ifndef TAPS
 #define TAPS 3          // motion-blur taps (shutter); 1 = fastest preview
+#endif
 
 const vec3 WHITE = vec3(1.0, 0.95, 0.97);
 const vec3 RED   = vec3(0.88, 0.06, 0.18);

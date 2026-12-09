@@ -8,7 +8,9 @@
 // Story:   1-4 GLASS (light sweeps) · 5-8 CRACK (web spreads, quake) · 9 SHATTER · 9-12 SHARDS drift in slow-mo · 13-16 REWIND → healed
 // Palette: black · burgundy · blood red · hot pink · soft pink · electric blue · white-hot
 
+#ifndef TAPS
 #define TAPS 3
+#endif
 const vec3 WHITE = vec3(1.0, 0.95, 0.97);
 const vec3 RED   = vec3(0.88, 0.06, 0.18);
 const vec3 PINK  = vec3(1.0, 0.18, 0.53);
