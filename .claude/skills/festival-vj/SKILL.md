@@ -37,6 +37,20 @@ At 124 BPM it rounds to 1858 frames (effective 123.996 BPM). The loop stays exac
 4. **Full render** only after the stills are approved. The CLI prints the seam diff, and it must read `0 (perfect loop)`.
 5. **Lock.** Record approved looks in the look bible's status table so later rounds never re-randomize them.
 
+## Studying reference clips (motion, not just frames)
+
+Claude sees images, not playing video. To learn how a reference moves, measure it:
+```bash
+pip install "opencv-python-headless<5" numpy
+python3 .claude/skills/festival-vj/scripts/motion.py vj/refs/clip.mp4 --out vj/refs/clip_motion
+```
+It decodes every frame at native fps and uses dense optical flow between consecutive frames to produce:
+`report.md` (tempo/BPM, flash + cut times, per-second speed/zoom/spin/drift/shake, palette per half-second),
+`timeline.jpg` (thumbnails + colour + speed/shake/zoom/brightness curves), and `strip_*.jpg`
+(10 consecutive frames + flow-direction maps + motion trail and blur composites at the busiest moments).
+Read all three, then write a **motion spec** before building: tempo lock, speed in %-of-width per frame, easing,
+what moves on kick / bar / phrase, colour cycle. Rebuild the motion in your own original look rather than copying the clip's artwork.
+
 ## Seamless-loop rules (hard requirements)
 
 - Time comes only from `uPhase` (0..1), `uBeat` (0..beats) or the helpers: `cyc(k)` makes **k whole turns per loop**, `kickEnv(sharp)`, `beatPh()`, `barPh()`.
