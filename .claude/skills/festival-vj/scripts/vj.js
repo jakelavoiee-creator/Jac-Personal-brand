@@ -50,10 +50,10 @@ function config(a, mode) {
   // --image is optional: abstract looks render from pure math (a black 1px plate is served instead).
   if (a.image && !fs.existsSync(a.image)) throw new Error(`Image not found: ${a.image}`);
   const font = a.font ? path.resolve(a.font) : path.join(SKILL, 'assets/fonts/Unbounded.ttf');
-  if (a.text && !fs.existsSync(font)) throw new Error(`Font not found: ${font}`);
+  if ((a.text || a.phrases) && !fs.existsSync(font)) throw new Error(`Font not found: ${font}`);
   const look = resolveLook(a.look);
   return { mode, bpm, effBpm, bars, beats, fps, frames, width, height, look: path.basename(look, '.frag'), lookPath: look, particles: fs.existsSync(look.replace(/\.frag$/, '.particles.vert')), image: a.image ? path.resolve(a.image) : null,
-    text: a.text ? String(a.text) : '', font, fontWeight: +(a.weight || 900), textWidth: +(a['text-width'] || 0.74) };
+    text: a.text ? String(a.text) : '', phrases: String(a.phrases || (fs.readFileSync(look, 'utf8').match(/^\/\/ phrases:\s*(.+)$/m) || [0, ''])[1]).trim(), font, fontWeight: +(a.weight || 900), textWidth: +(a['text-width'] || 0.74) };
 }
 
 function serve(cfg) {

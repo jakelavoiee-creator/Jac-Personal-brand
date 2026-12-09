@@ -23,7 +23,7 @@ node $S render  --look 12-blg-genesis --text BLG                             # 1
 ```
 
 Render options: `--bars 8|16|32` · `--bpm 124..128` · `--fps 60` · `--res 4k|1440p|1080p` (default 4k: the venue wall is 3840×2160)
-· `--text BLG` (wordmark, drawn with `assets/fonts/Unbounded.ttf` Black; `--font file.ttf`, `--weight 900`, `--text-width 0.74`) · `--codec h264|hap|prores`
+· `--phrases "B|L|G|BLG"` (phrase atlas for kinetic type; a look can set defaults with a `// phrases:` first line; sample with `phrase(i, phraseUV(i, uv, fill, maxH), lod)`) · `--text BLG` (wordmark, drawn with `assets/fonts/Unbounded.ttf` Black; `--font file.ttf`, `--weight 900`, `--text-width 0.74`) · `--codec h264|hap|prores`
 · `--crf 16` · `--maxrate 60M` (default peak-bitrate cap for smooth playback; `off` to disable) · `--frames 120` (quick partial test) · `--format jpeg` (faster frame transfer) · `--gpu swiftshader` (no-GPU fallback)
 · `--browser msedge|chrome|chromium` (Windows defaults to Edge for the real GPU) · `--force` (skip the seam gate).
 

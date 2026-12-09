@@ -100,6 +100,36 @@
     g.save(); g.translate(cfg.width / 2, cfg.height / 2 + capH / 2 - mm.actualBoundingBoxDescent); g.scale(sx, 1);
     g.fillText(cfg.text, 0, 0); g.restore();
   }
+  // ---- phrase atlas (--phrases "B|L|G|BLG|..."): one horizontal band per phrase, band aspect 3.556:1 ----
+  // Band i occupies v in [1-(i+1)/N, 1-i/N] (Y-up). Glyph cap height = 70% of the band unless the phrase is too wide.
+  const phrases = (cfg.phrases || '').split('|').map(t => t.trim()).filter(Boolean).slice(0, 16);
+  const acv = document.createElement('canvas');
+  const BW = cfg.width, BH = Math.round(cfg.width / 3.5556);
+  acv.width = BW; acv.height = BH * Math.max(1, phrases.length);
+  const pw = new Float32Array(16);
+  if (phrases.length) {
+    if (!cfg.text) { const ff = new FontFace('VJFont', 'url(/font)', { weight: '100 900' }); await ff.load(); document.fonts.add(ff); }
+    const g = acv.getContext('2d'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    phrases.forEach((ph, i) => {
+      let size = BH; g.font = `${cfg.fontWeight} ${size}px VJFont`;
+      let m = g.measureText(ph);
+      const cap = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+      size *= Math.min((BH * 0.7) / cap, (BW * 0.94) / m.width);
+      g.font = `${cfg.fontWeight} ${size}px VJFont`; m = g.measureText(ph);
+      const ch = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+      g.fillText(ph, BW / 2, i * BH + BH / 2 + ch / 2 - m.actualBoundingBoxDescent);
+      pw[i] = m.width / BW;                                    // ink width as a fraction of the band width
+    });
+  }
+  const atex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, atex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, acv);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
   const ttex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D, ttex);
@@ -116,7 +146,8 @@
     gl.useProgram(p);
     const U = n => gl.getUniformLocation(p, n);
     gl.uniform2f(U('uRes'), cfg.width, cfg.height);
-    gl.uniform1i(U('uImage'), 0); gl.uniform1i(U('uText'), 1); gl.uniform1i(U('uParticles'), 2);
+    gl.uniform1i(U('uImage'), 0); gl.uniform1i(U('uText'), 1); gl.uniform1i(U('uParticles'), 2); gl.uniform1i(U('uAtlas'), 3);
+    gl.uniform1f(U('uAtlasN'), Math.max(1, phrases.length)); gl.uniform1fv(U('uAtlasW'), pw);
     gl.uniform1f(U('uHasText'), cfg.text ? 1 : 0); gl.uniform1f(U('uHasParticles'), pprog ? 1 : 0);
     gl.uniform1f(U('uCount'), pcount);
     gl.uniform2f(U('uImageRes'), img.naturalWidth, img.naturalHeight);

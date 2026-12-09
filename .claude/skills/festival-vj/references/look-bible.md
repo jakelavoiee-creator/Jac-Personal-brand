@@ -40,4 +40,6 @@ Suggested 90-min run (VJ's call): 01/02 (0–20 min) → 03 (20–35) → 04/05 
 | 01 | ✅ v1 rendered (1080p, placeholder plate; re-render at 4K once direction is final) | amber ramp, 3-fixture beam rig, beam gain 1.0, drift 0.02, kick glow 8%, vignette floor 0.12 |
 | 11 | ✅ v1 rendered 4K | Unbounded Black at 74% screen width; magenta/cyan split; glitch gates on 16ths (dense in bar 4, meltdown on phrase's last beat); hard white/black invert on phrase downbeats (4 per loop); true-black void with thin laser lines |
 | 12 | ✅ v1 locked (4K @124) | BLG Genesis: 120k GPU particles (85% homed in BLG, 15% dust/orbs), abyss + neural filaments, spiral converge bars 5-8, lock = drop on bar 9, dissolve bars 13-16; pulse → quake grammar; rays 0.045, solid 0.3 |
+| 13 | ✅ v1 locked | BLG Stripes: 6 rows alternating L/R, quarter-word step per kick (snap ease), bars 13-16 8th steps + tears + quake; scheme rotates per phrase (black/blue, blue/white, violet/cyan, amber) |
+| 14 | ✅ v1 locked | BLG Words: B·L·G·BLG / ALL I WANT IS BLG / ALL I NEED IS BLG; drop = 8th-note letters, style flips ≤ 1/beat; letters 70% height, words 80% width; hypnotic rings |
 | 02–10 | open | none yet |

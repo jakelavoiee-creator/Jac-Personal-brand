@@ -17,6 +17,9 @@ uniform float uHasText;   // 1 when --text was given
 uniform sampler2D uParticles; // particle pass output (additive, HDR), mipmapped: textureLod(uParticles, uv, 4.) = bloom
 uniform float uHasParticles;
 uniform float uCount;     // particle count (vertex stage)
+uniform sampler2D uAtlas; // --phrases atlas: one band per phrase (band aspect 3.556:1), see phrase()
+uniform float uAtlasN;    // number of phrases
+uniform float uAtlasW[16];// ink width of each phrase as a fraction of its band width
 
 #ifdef VJ_FRAGMENT
 out vec4 fragColor;
@@ -67,6 +70,17 @@ vec2 coverUV(vec2 uv) {
   float ra = uRes.x / uRes.y, ia = uImageRes.x / uImageRes.y;
   vec2 s = ra > ia ? vec2(1.0, ia / ra) : vec2(ra / ia, 1.0);
   return (uv - 0.5) * s + 0.5;
+}
+// Sample phrase i at band-local uv b (0..1 across the band, y up). Returns coverage, 0 outside the band.
+float phrase(int i, vec2 b, float lod) {
+  if (b.x < 0.0 || b.x > 1.0 || b.y < 0.0 || b.y > 1.0) return 0.0;
+  return textureLod(uAtlas, vec2(b.x, 1.0 - (float(i) + 1.0 - b.y) / uAtlasN), lod).r;
+}
+// Screen uv -> band uv for phrase i, centred, scaled to fill `fill` of the screen width (capped by height).
+vec2 phraseUV(int i, vec2 uv, float fill, float maxH) {
+  float bandAsp = 3.5556, asp = uRes.x / uRes.y;
+  float S = min(fill / max(uAtlasW[i], 1e-3), maxH * bandAsp / (0.7 * asp));
+  return vec2((uv.x - 0.5) / S + 0.5, (uv.y - 0.5) * bandAsp / (asp * S) + 0.5);
 }
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
