@@ -111,6 +111,8 @@ function ffmpegArgs(a, cfg, out, inCodec) {
   return [...input,
     '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', // correct BT.709 matrix (default would be 601)
     '-c:v', 'libx264', '-preset', a.preset || 'slow', '-crf', String(a.crf || 16), '-tune', 'film',
+    // cap the peak bitrate (default 60 Mbps) so dense particle looks still play smoothly on any media player
+    ...(a.maxrate === 'off' ? [] : ['-maxrate', String(a.maxrate || '60M'), '-bufsize', String(a.bufsize || '120M')]),
     '-profile:v', 'high', '-g', gop, '-keyint_min', gop, '-sc_threshold', '0', '-bf', '2',
     ...meta, '-color_range', 'tv', '-movflags', '+faststart', '-an', out];
 }

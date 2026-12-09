@@ -30,6 +30,11 @@ You are continuing work started in a cloud session. Read this first, then `.clau
 Engine features: seam check (frame N = frame 0), `--text` wordmark texture, GPU particle pass (`NAME.particles.vert`, 120k points),
 `scripts/motion.py` (optical-flow analysis of reference clips: speed, zoom, spin, shake, flashes, tempo, strips).
 
+## Playback (client answer: NOT using Resolume)
+- Deliver **H.264 MP4** (universal). Renders cap peak bitrate at 60 Mbps by default (`--maxrate`), since Genesis hit ~90 Mbps uncapped.
+- No Resolume means no automatic BPM sync. Ask the client what software or person plays the loops at the venue
+  (club's own system? their laptop?). If tempo-locking matters, render loops at the DJ's actual set BPM (`--bpm`).
+
 ## Next steps
 1. Speed test: `node .claude/skills/festival-vj/scripts/vj.js render --look 12-blg-genesis --text BLG --frames 120 --out vj/out/speedtest.mp4`.
    Confirm the `gpu` line names Intel (not SwiftShader); note the fps.
