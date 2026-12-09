@@ -1,0 +1,41 @@
+# Handoff: BLG show visuals (New City Gas, Montreal)
+
+You are continuing work started in a cloud session. Read this first, then `.claude/skills/festival-vj/SKILL.md`,
+`.claude/skills/festival-vj/references/look-bible.md` and `vj/refs/REFERENCES.md`.
+
+## The project
+- 90-min melodic/organic house set (refs: Kiesza "Hideaway", Marten Lou, Luch). DJ: **BLG**.
+- Deliverable: a pack of seamless, beat-locked **3840×2160 60 fps** MP4 loops that the club VJ triggers and layers live in Resolume.
+- Default tempo **124 BPM**, 16 bars = 64 beats per loop (VJ sets Resolume BPM sync to 64 beats).
+- Free, local tools only: GLSL shaders → Playwright (Edge on Windows) → FFmpeg, via `.claude/skills/festival-vj/scripts/vj.js`.
+- This machine: ASUS ExpertBook, Intel integrated graphics. That's why we moved here: the cloud had no graphics chip (0.6 fps at 4K).
+
+## Client direction (locked)
+- **Abstract** visuals; no photo plate. Wordmark "BLG" in a wide bold font (bundled Unbounded Black).
+- Energy grammar: **pulse** on kicks before the build → **earthquake shake** through buildups → huge hit on the drop, then a quake on every kick.
+- Hypnotic, shifting colour plus **colour flashes** (≤ 3 per second for photosensitivity safety).
+- BLG should *form out of abstract matter*: particles in space (done), sand storm, ink, light bars, glitch…
+- Not just BLG: the show needs non-BLG layers for **dance, love, sexual tension, crazy motion graphics**, built as multi-layer stacks.
+- Reference GIFs (10, batch 1) are analysed in `vj/refs/REFERENCES.md`. They are third-party film clips: use them for **motion and mood only, never on screen**.
+  The client is sending many more refs → build a **full 90-minute storyboard** from them.
+- Real dancers/silhouettes: shaders can't make realistic people; client may supply own or free-licence (Pexels/Pixabay) footage → a footage layer through our effects is planned (not built yet).
+
+## Built and locked
+| Look | File | Status |
+|------|------|--------|
+| 01 Deep Groove | `looks/01-deep-groove.frag` | image-based (placeholder plate); likely superseded by abstract direction |
+| 11 Signal Hijack (BLG glitch) | `looks/11-blg-glitch.frag` | rendered 4K @128 (magenta/cyan peak ID) |
+| 12 BLG Genesis | `looks/12-blg-genesis.frag` + `.particles.vert` | locked; 4K render @124 was running in the cloud. **Re-render it here** |
+
+Engine features: seam check (frame N = frame 0), `--text` wordmark texture, GPU particle pass (`NAME.particles.vert`, 120k points),
+`scripts/motion.py` (optical-flow analysis of reference clips: speed, zoom, spin, shake, flashes, tempo, strips).
+
+## Next steps
+1. Speed test: `node .claude/skills/festival-vj/scripts/vj.js render --look 12-blg-genesis --text BLG --frames 120 --out vj/out/speedtest.mp4`.
+   Confirm the `gpu` line names Intel (not SwiftShader); note the fps.
+2. Full render: `node .claude/skills/festival-vj/scripts/vj.js render --look 12-blg-genesis --text BLG` (defaults: 4K, 124 BPM, 16 bars).
+3. Analyse new refs from the client with `motion.py` (put them in `vj/refs/`), extend `REFERENCES.md`.
+4. Write the 90-min storyboard (sections × looks × layers × BLG moments), then build: background worlds (abyss, ink, light bars),
+   mid layers (particles, time-echo trails, rays), top layers (BLG reveals: sand storm, ink, light bars), flashes/glitch.
+5. Work loop per look: checkpoint stills at 1080p (`still --res 1080p --at …`) → critique (affirm / one change / lock) → 4K render.
+6. Commit code to branch `claude/eloquent-mendel-70nw56` (MP4s stay out of git: `vj/out/` is ignored).
