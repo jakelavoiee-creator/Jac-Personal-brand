@@ -44,4 +44,5 @@ Suggested 90-min run (VJ's call): 01/02 (0–20 min) → 03 (20–35) → 04/05 
 | 14 | ✅ v1 locked | BLG Words: B·L·G·BLG / ALL I WANT IS BLG / ALL I NEED IS BLG; drop = 8th-note letters, style flips ≤ 1/beat; letters 70% height, words 80% width; hypnotic rings |
 | 15 | ✅ v1 locked | BLG Sandstorm: 200k grains ×3 streak taps, tension palette; storm → bottom-up settle (build) → sun-flare drop + starburst → crimson sculpture w/ blue rim → left→right erosion. `--text BLG` |
 | 16 | ✅ v2 locked | Hedra Star (non-BLG, from client clip ref11 hedrabionics). v2 after "too basic, has to be smooth": 5-tap motion blur (180° shutter), fluid sine quake, eased hits; fibrous astroid star w/ 3-wavelength dispersion; refracting ribbed glass lenses w/ Fresnel rims; volumetric shafts; overexposure blooms |
+| 17 | ✅ v1 locked | BLG Word Tunnel: raymarched SDF-extruded chrome words (engine `// sdf: on`), camera surges one gate per kick and words split open as we punch through; 72 gates/loop (glide 2 beats → beat → 8ths); mirror floor, neon rings/rails, halos, 3-tap motion blur, drop flash |
 | 02–10 | open | none yet |
