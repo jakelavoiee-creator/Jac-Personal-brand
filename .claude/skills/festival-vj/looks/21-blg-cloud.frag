@@ -17,6 +17,9 @@ const vec3 SOFT  = vec3(1.0, 0.62, 0.78);
 const vec3 BLUE  = vec3(0.12, 0.24, 1.0);
 const vec3 BURG  = vec3(0.29, 0.016, 0.094);
 const float FILL = 0.84, MAXH = 0.56;
+#ifndef RAYSTEPS
+#define RAYSTEPS 20
+#endif
 const vec2 SUN = vec2(0.55, 0.32);
 
 float kick(float bp, float rel) { return (1.0 - exp(-bp * 40.0)) * exp(-bp * rel); }
@@ -93,14 +96,14 @@ void main() {
   col += WHITE * 0.15 * flash * smoothstep(0.0, 0.3, dn);       // sky lights up
 
   // ---- god rays: march toward the sun, light from the gaps between clouds ----
-  vec2 stp = (q - SUN) / 20.0;
+  vec2 stp = (q - SUN) / float(RAYSTEPS);
   vec2 s = q - stp * hash12(gl_FragCoord.xy + mod(uFrame, uFrames)); float rays = 0.0, w = 1.0;
-  for (int i = 0; i < 20; i++) {
+  for (int i = 0; i < RAYSTEPS; i++) {
     s -= stp;
     rays += (1.0 - smoothstep(0.0, 0.3, density(s))) * exp(-length(s - SUN) * 2.5) * w;
     w *= 0.93;
   }
-  col += mix(PINK, SOFT, 0.5) * rays * (0.004 + 0.012 * peak + 0.03 * dropHit) * gAppear;
+  col += mix(PINK, SOFT, 0.5) * rays * 20.0 / float(RAYSTEPS) * (0.004 + 0.012 * peak + 0.03 * dropHit) * gAppear;
 
   col = aces(col * 1.1);
   col *= mix(0.25, 1.0, vignette(uv0 - 0.5, 0.3, 0.95));
