@@ -152,8 +152,9 @@
     const img = g2.createImageData(SW, SH);
     for (let i = 0; i < n; i++) {
       const sd = Math.sqrt(dOut[i]) - Math.sqrt(dIn[i]);
-      const e = Math.max(0, Math.min(255, Math.round((0.5 + sd / 96) * 255)));
-      img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = e; img.data[i * 4 + 3] = 255;
+      const e = Math.max(0, Math.min(255, Math.round((0.5 + sd / 96) * 255)));    // R: fine, ±48 px
+      const f = Math.max(0, Math.min(255, Math.round((0.5 + sd / 512) * 255)));   // G: coarse, ±256 px (far-field glows/shockwaves)
+      img.data[i * 4] = e; img.data[i * 4 + 1] = f; img.data[i * 4 + 2] = e; img.data[i * 4 + 3] = 255;
     }
     g2.putImageData(img, 0, 0); sdfCanvas = sc;
   }

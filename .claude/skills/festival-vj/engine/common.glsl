@@ -86,10 +86,24 @@ vec2 phraseUV(int i, vec2 uv, float fill, float maxH) {
 // Signed distance to phrase i's ink, in band-width units (negative inside). Valid anywhere (box-extended outside the band).
 float phraseSDF(int i, vec2 b) {
   vec2 cb = clamp(b, vec2(0.001), vec2(0.999));
-  float raw = textureLod(uAtlasSDF, vec2(cb.x, 1.0 - (float(i) + 1.0 - cb.y) / uAtlasN), 0.0).r;
-  float d = (raw - 0.5) * 96.0 / 1024.0;          // px → band widths (SDF texture is 1024 px wide)
+  vec2 raw = textureLod(uAtlasSDF, vec2(cb.x, 1.0 - (float(i) + 1.0 - cb.y) / uAtlasN), 0.0).rg;
+  float dF = (raw.x - 0.5) * 96.0 / 1024.0;       // fine channel, px → band widths (SDF texture is 1024 px wide)
+  float dC = (raw.y - 0.5) * 512.0 / 1024.0;      // coarse channel, reaches 5x further
+  float d = abs(dF) < 0.044 ? dF : dC;
   vec2 o = (b - cb) * vec2(1.0, 1.0 / 3.5556);   // outside the band: add the box distance (y in band-width units)
   return d + length(o);
+}
+// Screen-space signed distance to phrase i laid out like phraseUV(i, uv, fill, maxH), in q units (screen height = 1).
+float phraseDistQ(int i, vec2 uv, float fill, float maxH) {
+  float asp = uRes.x / uRes.y;
+  float S = min(fill / max(uAtlasW[i], 1e-3), maxH * 3.5556 / (0.7 * asp));
+  return phraseSDF(i, phraseUV(i, uv, fill, maxH)) * S * asp;
+}
+// Half cap-height of phrase i in that layout (q units): letters span y in [-capHalf, +capHalf] around the centre.
+float phraseCapHalfQ(int i, float fill, float maxH) {
+  float asp = uRes.x / uRes.y;
+  float S = min(fill / max(uAtlasW[i], 1e-3), maxH * 3.5556 / (0.7 * asp));
+  return 0.35 * S * asp / 3.5556;
 }
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 

@@ -30,6 +30,11 @@ You are continuing work started in a cloud session. Read this first, then `.clau
 | 15 BLG Sandstorm | `looks/15-blg-sandstorm.frag` + `.particles.vert` | locked; render 4K here (`render --look 15-blg-sandstorm --text BLG`): heavy (600k points) |
 | 16 Hedra Star | `looks/16-hedra-star.frag` | locked; render 4K here (`render --look 16-hedra-star`) |
 | 17 BLG Word Tunnel | `looks/17-blg-tunnel.frag` | locked v1; render 4K here (`render --look 17-blg-tunnel`): raymarched, heaviest look; `#define TAPS 1` for a fast test |
+| 18 BLG Glass Shatter | `looks/18-blg-glass.frag` | locked v1; `render --look 18-blg-glass` |
+| 19 BLG Sand Fall | `looks/19-blg-sandfall.frag` + `.particles.vert` | locked v1; `render --look 19-blg-sandfall --text BLG` |
+| 20 BLG Liquid | `looks/20-blg-liquid.frag` | locked v1; `render --look 20-blg-liquid` |
+| 21 BLG Cloud | `looks/21-blg-cloud.frag` | locked v1; `render --look 21-blg-cloud` |
+| 22 BLG Supernova | `looks/22-blg-supernova.frag` | locked v1; `render --look 22-blg-supernova` |
 | 12 BLG Genesis | `looks/12-blg-genesis.frag` + `.particles.vert` | locked; 4K render @124 was running in the cloud. **Re-render it here** |
 
 Engine features: seam check (frame N = frame 0), `--text` wordmark texture, GPU particle pass (`NAME.particles.vert`, 120k points),
