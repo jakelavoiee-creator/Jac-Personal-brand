@@ -24,7 +24,7 @@ for (let i = 0; i < av.length; i++) if (av[i].startsWith('--')) { const k = av[i
 const ROOT = path.resolve(__dirname, '../../../..');
 if (!args.in || !fs.existsSync(args.in)) { console.error('Give the combined video: --in "path/to/BLG visuals.mp4"'); process.exit(1); }
 const cuts = JSON.parse(fs.readFileSync(args.cuts || path.join(ROOT, 'vj/loops/blg-visuals.json'), 'utf8'));
-const OUT = path.resolve(args.out || path.join(ROOT, args.preview ? 'vj/out/loops-preview' : args.test ? `vj/out/test/${args.model || 'animevideo'}` : 'vj/out/loops'));
+const OUT = path.resolve(args.out || path.join(ROOT, args.preview ? 'vj/out/loops-preview' : args.test ? `vj/out/test/${args.upscale === 'esrgan' ? (args.model || 'animevideo') : (args.upscale || 'lanczos')}` : 'vj/out/loops'));
 fs.mkdirSync(OUT, { recursive: true });
 const FPS = cuts.fps, mode = args.preview ? 'preview' : (args.upscale || 'lanczos');
 const only = args.only ? String(args.only).split(',').map(s => s.trim().padStart(2, '0')) : null;
