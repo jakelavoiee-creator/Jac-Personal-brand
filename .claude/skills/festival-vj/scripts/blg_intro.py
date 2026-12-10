@@ -42,9 +42,8 @@ def clean(frame, f):
         out = (out * (1 - w) + soft * w).astype(np.uint8)
     return out
 
-# ---------- BLG layer (identical to blg_logo.py: Unbounded 900, cream core, blue glow) ----------
+# ---------- BLG hologram layer: Unbounded 900, white-cyan core, rightward blur smear, chroma fringe, scanlines ----------
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'fonts', 'Unbounded.ttf')
-CREAM = np.array([.97, .94, .87], np.float32); BLUE = np.array([.72, .80, 1.0], np.float32)
 def letter_mask():
     f = ImageFont.truetype(FONT, int(330 * k)); f.set_variation_by_axes([900])
     m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m); track = 20 * k
@@ -53,61 +52,119 @@ def letter_mask():
     for c, w in zip('BLG', ws): d.text((x, y), c, font=f, fill=255); x += w + track
     return np.asarray(m, np.float32) / 255
 blur = lambda a, r: cv2.GaussianBlur(a, (0, 0), r * k)
+def smear(a, L):        # one-sided horizontal motion blur: light trails off to the right
+    n = int(L * 6 * k) | 1; x = np.arange(n, dtype=np.float32)
+    ker = np.exp(-x / (L * k)); ker /= ker.sum()
+    return cv2.filter2D(a, -1, ker[::-1][None, :].copy(), anchor=(n - 1, 0), borderType=cv2.BORDER_CONSTANT)   # dst(x) = sum k(i) src(x - i): trail to the right
 core = letter_mask()
-glow = blur(core, 12) * .40 + blur(core, 45) * .30 + blur(core, 120) * .18
+sh_px = max(1, int(round(2.5 * k)))
+coreR = np.roll(core, -sh_px, axis=1); coreB = np.roll(core, sh_px, axis=1)
+sm_short, sm_long = smear(core, 14), smear(core, 70)
+glow1, glow2 = blur(core, 30), blur(core, 110)
 ys, xs = np.nonzero(core > .5); cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
 YY = np.arange(H, dtype=np.float32)[:, None]; XX = np.arange(W, dtype=np.float32)[None, :]
+SCAN_P = max(4, int(round(4 * k)))                       # scanline period in px
+rng_grain = np.random.default_rng(7)
+GRAIN = [rng_grain.normal(0, 1, (H // 2, W // 2)).astype(np.float32) for _ in range(6)]
 
-def layer(core_gain, glow_gain, white, scale, alpha, soft, flare):
-    c = blur(core, soft) if soft > .3 else core
-    col = CREAM * (1 - white) + white
-    rgb = c[..., None] * col * core_gain + glow[..., None] * BLUE * glow_gain
-    a = c * core_gain + glow * glow_gain
+def holo(t, frame, white=0.0, gain=1.0, smear_gain=1.0, glow_gain=1.0, scale=1.0, alpha=1.0, soft=0.0, flare=0.0, glitch=True):
+    """premultiplied RGB + alpha, float32, RGB order"""
+    c, cR, cB = core, coreR, coreB
+    if soft > .3: c, cR, cB = blur(c, soft), blur(cR, soft), blur(cB, soft)
+    w = white
+    R = cR * (.92 + .08 * w) * gain; G = c * (.97 + .03 * w) * gain; B = cB * gain
+    # trails: near = icy white-cyan, far = deep blue
+    R += sm_short * .55 * smear_gain + sm_long * .10 * smear_gain
+    G += sm_short * .80 * smear_gain + sm_long * .35 * smear_gain
+    B += sm_short * 1.0 * smear_gain + sm_long * .85 * smear_gain
+    # bloom
+    R += (glow1 * .10 + glow2 * .03) * glow_gain; G += (glow1 * .30 + glow2 * .12) * glow_gain; B += (glow1 * .55 + glow2 * .30) * glow_gain
+    rgb = np.dstack([R, G, B])
     if flare > 0:
         fl = (np.exp(-((YY - cy) / (3 * k)) ** 2) * np.exp(-((XX - cx) / (W * .4)) ** 2) * flare).astype(np.float32)
-        rgb += fl[..., None]; a += fl
-    a = np.clip(a, 0, 1); rgb = np.minimum(np.clip(rgb, 0, None), a[..., None])
+        rgb += fl[..., None] * np.array([.8, .92, 1.0], np.float32)
+    # hologram scanlines (drift 1 px/frame, period SCAN_P -> loops cleanly) + grain + tiny flicker
+    scan = .80 + .20 * (.5 + .5 * np.cos(2 * np.pi * (YY + frame) / SCAN_P)).astype(np.float32)
+    rgb *= (scan * (1 - .7 * w) + 1 * .7 * w)[..., None]
+    g = cv2.resize(GRAIN[frame % 6], (W, H), interpolation=cv2.INTER_NEAREST)
+    rgb *= (1 + .07 * g)[..., None]
+    rgb *= 1 + .025 * math.sin(frame * 2.3) * math.sin(frame * .71)
+    rgb = np.clip(rgb, 0, None)
+    a = np.clip(rgb.max(axis=2), 0, 1)                   # light-only layer: alpha follows brightness
+    rgb = np.minimum(rgb, a[..., None])
     img = np.dstack([rgb, a]) * alpha
+    if glitch:   # rare horizontal slice tear, 3 frames, twice per 8 s cycle
+        ph = frame % 480
+        for g0, seed in ((131, 1), (377, 2)):
+            if g0 <= ph < g0 + 3:
+                r = np.random.default_rng(seed * 100 + ph)
+                for _ in range(3):
+                    y0 = int(cy + r.uniform(-.09, .09) * H); hh = int(r.uniform(.006, .02) * H)
+                    img[y0:y0 + hh] = np.roll(img[y0:y0 + hh], int(r.uniform(-30, 30) * k), axis=1)
     if abs(scale - 1) > 1e-4:
         img = cv2.warpAffine(img, cv2.getRotationMatrix2D((cx, cy), 0, scale), (W, H), flags=cv2.INTER_LINEAR)
     return img
 
 sm = lambda x: (lambda u: u * u * (3 - 2 * u))(min(max(x, 0.0), 1.0))
-def logo_at(t):
+T_END = None   # set after decoding: end of the template video (s)
+def heartbeat(t):
+    """lub-dub at 60 BPM, anchored to the end of the template so the linger lines up with the heartbeat loop"""
+    ph = (t - (T_END or 0)) % 1.0
+    e = lambda x: 0.0 if x < 0 else min(1.0, x / .025) * math.exp(-x / .13)
+    return e(ph) + .55 * e(ph - .27)
+
+def logo_at(t, frame):
     if t < 1.35: return None
-    grow = sm((t - 1.35) / 1.05)                    # flies toward camera inside the flash (as the template's text did)
-    clear = sm((t - 2.35) / .55)                    # flash ends: white-hot -> cream, glow settles
-    breathe = .5 + .5 * math.sin((t - 2.9) * 2 * math.pi / 2.0) if t > 2.9 else .5
-    return layer(core_gain=1.0, glow_gain=1 + 2.2 * (1 - clear) + .25 * breathe * clear, white=1 - clear,
-                 scale=(.35 + .65 * grow) * (1 + .02 * sm((t - 2.9) / 3.5)), alpha=sm((t - 1.35) / .4),
-                 soft=6 * (1 - grow), flare=1.2 * math.exp(-((t - 2.45) / .12) ** 2))
+    grow = sm((t - 1.35) / 1.05); clear = sm((t - 2.35) / .55)
+    hb = heartbeat(t) * sm((t - 2.9) / .6)
+    return holo(t, frame, white=1 - clear, gain=.9 + .12 * hb, smear_gain=(.8 + .9 * hb) * clear + 1.6 * (1 - clear),
+                glow_gain=1 + 1.4 * hb + 2.0 * (1 - clear), scale=(.35 + .65 * grow) * (1 + .012 * hb),
+                alpha=sm((t - 1.35) / .4), soft=6 * (1 - grow), flare=1.2 * math.exp(-((t - 2.45) / .12) ** 2), glitch=clear > .99)
 
 # ---------- run ----------
-dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', A.src, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+LINGER = float(os.environ.get('BLG_LINGER', 16))      # seconds of BLG-only heartbeat after the template ends (multiple of 1 s)
 stills = set(map(int, A.stills.split(','))) if A.stills else None
+raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', A.src, '-vf', 'fps=60', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
+fsz = sw * sh * 3; NSRC = len(raw) // fsz; T_END = NSRC / 60.0
+NTOT = NSRC + int(LINGER * 60)
 enc = None
 if not stills:
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '60', '-i', '-',
-                            '-i', A.src, '-map', '0:v', '-map', '1:a?', '-c:a', 'aac', '-b:a', '256k', '-shortest',
+                            '-i', A.src, '-map', '0:v', '-map', '1:a?', '-c:a', 'aac', '-b:a', '256k', '-af', 'apad',
                             '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
-                            '-maxrate', '100M', '-bufsize', '200M', '-movflags', '+faststart', A.out], stdin=subprocess.PIPE)
-# cover-fit the recording to 16:9
+                            '-maxrate', '100M', '-bufsize', '200M', '-movflags', '+faststart', '-t', f'{NTOT / 60:.4f}', A.out], stdin=subprocess.PIPE)
 s = max(W / sw, H / sh); bw, bh = round(sw * s), round(sh * s); ox, oy = (bw - W) // 2, (bh - H) // 2
-f = 0; fsz = sw * sh * 3
-while True:
-    buf = dec.stdout.read(fsz)
-    if len(buf) < fsz: break
-    if stills is None or f in stills:
-        fr = clean(np.frombuffer(buf, np.uint8).reshape(sh, sw, 3).copy(), f)
+last_bg = None
+for f in range(NTOT):
+    if stills is not None and f not in stills: continue
+    t = f / 60.0
+    if f < NSRC:
+        fr = clean(np.frombuffer(raw, np.uint8, fsz, f * fsz).reshape(sh, sw, 3).copy(), int(f * SFPS / 60))
         bg = cv2.resize(fr, (bw, bh), interpolation=cv2.INTER_LANCZOS4)[oy:oy + H, ox:ox + W].astype(np.float32) / 255
-        L = logo_at(f / SFPS)
-        if L is not None:
-            rgb = L[..., 2::-1]                      # logo is RGB premultiplied -> BGR
-            bg = bg * (1 - L[..., 3:]) + rgb
-        out = (np.clip(bg, 0, 1) * 255 + .5).astype(np.uint8)
-        if stills: cv2.imwrite(f'{os.path.splitext(A.out)[0]}_{f:04d}.png', cv2.resize(out, (960, 540), interpolation=cv2.INTER_AREA))
-        else: enc.stdin.write(out.tobytes())
-    f += 1
-dec.wait()
+        if f == NSRC - 1: last_bg = bg
+    else:
+        if last_bg is None:
+            fr = clean(np.frombuffer(raw, np.uint8, fsz, (NSRC - 1) * fsz).reshape(sh, sw, 3).copy(), NSRC)
+            last_bg = cv2.resize(fr, (bw, bh), interpolation=cv2.INTER_LANCZOS4)[oy:oy + H, ox:ox + W].astype(np.float32) / 255
+        bg = last_bg
+    bg = bg * (1 - sm((t - (T_END - .8)) / 1.6))          # star field fades to pure black: only the hologram remains
+    # frame index for scanlines / glitch / grain counts from the end of the template, so the linger matches the loop
+    L = logo_at(t, f - NSRC + 480 * 100)
+    if L is not None: bg = bg * (1 - L[..., 3:]) + L[..., 2::-1]
+    out = (np.clip(bg, 0, 1) * 255 + .5).astype(np.uint8)
+    if stills: cv2.imwrite(f'{os.path.splitext(A.out)[0]}_{f:04d}.png', cv2.resize(out, (960, 540), interpolation=cv2.INTER_AREA))
+    else: enc.stdin.write(out.tobytes())
 if enc: enc.stdin.close(); enc.wait()
-print(f'{f} frames')
+print(f'{NTOT} frames ({NTOT / 60:.2f} s): template {T_END:.2f} s + linger {LINGER:.0f} s')
+
+# ---------- seamless heartbeat loop (8 s, 60 BPM) on black, to keep playing after the intro ----------
+if not stills and os.environ.get('BLG_LOOP', '1') == '1':
+    lp = os.path.splitext(A.out)[0] + '_HEARTBEAT_LOOP.mp4'
+    e2 = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '60', '-i', '-',
+                           '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
+                           '-maxrate', '100M', '-bufsize', '200M', '-movflags', '+faststart', lp], stdin=subprocess.PIPE)
+    for f in range(480):
+        t = T_END + f / 60.0
+        L = logo_at(t, f + 480 * 100)
+        e2.stdin.write((np.clip(L[..., 2::-1], 0, 1) * 255 + .5).astype(np.uint8).tobytes())
+    e2.stdin.close(); e2.wait(); print('loop:', lp)
