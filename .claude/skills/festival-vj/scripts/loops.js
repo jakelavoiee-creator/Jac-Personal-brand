@@ -9,6 +9,8 @@
 //
 // Options: --cuts <json>  --out <dir> (default vj/out/loops)  --model animevideo|x4plus (default animevideo)
 //          --crf 14  --keep (keep the PNG frames)
+//          --test : quality check only: first 2 s of each chosen loop, written to vj/out/test/<model>/
+//   models: animevideo (fast, x2)  x4plus (960x540 -> x4)  x4full (full 1080p -> 7680x4320 -> downscaled to 4K: sharpest, slowest)
 // Loop types in the cut list:
 //   exact-loop     : the reel already repeats; we cut exactly one cycle (frame N == frame 0) -> perfectly seamless
 //   whole-loop     : plays once but its last frame already flows into its first
@@ -22,7 +24,7 @@ for (let i = 0; i < av.length; i++) if (av[i].startsWith('--')) { const k = av[i
 const ROOT = path.resolve(__dirname, '../../../..');
 if (!args.in || !fs.existsSync(args.in)) { console.error('Give the combined video: --in "path/to/BLG visuals.mp4"'); process.exit(1); }
 const cuts = JSON.parse(fs.readFileSync(args.cuts || path.join(ROOT, 'vj/loops/blg-visuals.json'), 'utf8'));
-const OUT = path.resolve(args.out || path.join(ROOT, args.preview ? 'vj/out/loops-preview' : 'vj/out/loops'));
+const OUT = path.resolve(args.out || path.join(ROOT, args.preview ? 'vj/out/loops-preview' : args.test ? `vj/out/test/${args.model || 'animevideo'}` : 'vj/out/loops'));
 fs.mkdirSync(OUT, { recursive: true });
 const FPS = cuts.fps, mode = args.preview ? 'preview' : (args.upscale || 'lanczos');
 const only = args.only ? String(args.only).split(',').map(s => s.trim().padStart(2, '0')) : null;
@@ -93,7 +95,8 @@ function encArgs(crf, fps = FPS) {
     if (only && !only.includes(id)) continue;
     const ss = ((L.start - 0.3) / FPS).toFixed(6);              // accurate seek lands exactly on frame `start`
     const seg = ['-ss', ss, '-i', args.in, '-frames:v', String(L.frames)];
-    const [fc, lab] = loopFilter(L);
+    let [fc, lab] = loopFilter(L);
+    if (args.test) { fc += `;${lab}trim=end_frame=${2 * FPS}[t]`; lab = '[t]'; }
     const name = `${L.name}${L.type === 'one-shot' ? '_ONESHOT' : ''}`;
     console.log(`\n== ${name}  (${L.type}, ${(L.frames / FPS).toFixed(3)} s)`);
 
@@ -108,12 +111,14 @@ function encArgs(crf, fps = FPS) {
     } else if (mode === 'esrgan') {
       const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'loop-')), a = path.join(tmp, 'in'), b = path.join(tmp, 'up');
       fs.mkdirSync(a); fs.mkdirSync(b);
-      const model = args.model === 'x4plus' ? 'realesrgan-x4plus' : 'realesr-animevideov3';
+      const x4 = args.model === 'x4plus' || args.model === 'x4full';
+      const model = x4 ? 'realesrgan-x4plus' : 'realesr-animevideov3';
       // animevideov3 x2: 1920x1080 -> 3840x2160 directly.  x4plus: feed 960x540 -> 3840x2160 (sharper smoke edges, slower).
-      const pre = model === 'realesrgan-x4plus' ? ',scale=960:540:flags=area' : '';
+      // x4full: no pre-shrink, upscale 1080p x4 then supersample down to 4K (keeps every source pixel).
+      const pre = args.model === 'x4plus' ? ',scale=960:540:flags=area' : '';
       ff([...seg, '-filter_complex', `${fc};${lab}null${pre}[o]`, '-map', '[o]', path.join(a, '%06d.png')]);
-      run(EXE, ['-i', a, '-o', b, '-n', model, '-s', model === 'realesrgan-x4plus' ? '4' : '2', '-m', path.join(TOOLS, 'models'), '-f', 'png']);
-      ff(['-framerate', String(FPS), '-i', path.join(b, '%06d.png'), '-vf', `${scale4k},cas=0.25`, ...encArgs(args.crf || 14), '-maxrate', '90M', '-bufsize', '180M', out]);
+      run(EXE, ['-i', a, '-o', b, '-n', model, '-s', x4 ? '4' : '2', '-m', path.join(TOOLS, 'models'), '-f', 'png']);
+      ff(['-framerate', String(FPS), '-i', path.join(b, '%06d.png'), '-vf', `${scale4k.replace('lanczos', args.model === 'x4full' ? 'area' : 'lanczos')},cas=0.25`, ...encArgs(args.crf || 14), '-maxrate', '90M', '-bufsize', '180M', out]);
       if (!args.keep) fs.rmSync(tmp, { recursive: true, force: true });
     } else { console.error(`unknown --upscale ${mode}`); process.exit(1); }
     made.push(out);
