@@ -8,7 +8,7 @@
 //   node loops.js --in "BLG visuals.mp4" --preview                 (small 360p check reel: every loop played twice)
 //
 // Options: --cuts <json>  --out <dir> (default vj/out/loops)  --model animevideo|x4plus (default animevideo)
-//          --crf 14  --keep (keep the PNG frames)
+//          --crf 14  --keep (keep the PNG frames)  --tile <px> (GPU tile size; default 128 for x4 models, 256 otherwise)
 //          --test : quality check only: first 2 s of each chosen loop, written to vj/out/test/<model>/
 //   models: animevideo (fast, x2)  x4plus (960x540 -> x4)  x4full (full 1080p -> 7680x4320 -> downscaled to 4K: sharpest, slowest)
 // Loop types in the cut list:
@@ -117,7 +117,20 @@ function encArgs(crf, fps = FPS) {
       // x4full: no pre-shrink, upscale 1080p x4 then supersample down to 4K (keeps every source pixel).
       const pre = args.model === 'x4plus' ? ',scale=960:540:flags=area' : '';
       ff([...seg, '-filter_complex', `${fc};${lab}null${pre}[o]`, '-map', '[o]', path.join(a, '%06d.png')]);
-      run(EXE, ['-i', a, '-o', b, '-n', model, '-s', x4 ? '4' : '2', '-m', path.join(TOOLS, 'models'), '-f', 'png']);
+      // Small tiles keep each GPU job short: big tiles on laptop GPUs trip the Windows GPU watchdog
+      // ("vkQueueSubmit failed -4" = device lost) and Real-ESRGAN then writes black frames without failing.
+      const meanSize = (d) => { const f = fs.readdirSync(d); return f.reduce((s, x) => s + fs.statSync(path.join(d, x)).size, 0) / Math.max(f.length, 1); };
+      let tile = +(args.tile || (x4 ? 128 : 256)), ok = false;
+      while (!ok) {
+        fs.rmSync(b, { recursive: true, force: true }); fs.mkdirSync(b);
+        run(EXE, ['-i', a, '-o', b, '-n', model, '-s', x4 ? '4' : '2', '-t', String(tile), '-m', path.join(TOOLS, 'models'), '-f', 'png']);
+        const nIn = fs.readdirSync(a).length, nOut = fs.readdirSync(b).length;
+        ok = nOut === nIn && meanSize(b) > meanSize(a);       // a real upscale is always a bigger PNG than its source
+        if (!ok) {
+          if (tile <= 32) { console.error('\nReal-ESRGAN keeps failing on this GPU (black/missing frames). Update the graphics driver, close other apps, or use --upscale lanczos.'); process.exit(1); }
+          tile = Math.floor(tile / 2); console.log(`\n!! GPU dropped frames: retrying this loop with smaller tiles (-t ${tile})`);
+        }
+      }
       ff(['-framerate', String(FPS), '-i', path.join(b, '%06d.png'), '-vf', `${scale4k.replace('lanczos', args.model === 'x4full' ? 'area' : 'lanczos')},cas=0.25`, ...encArgs(args.crf || 14), '-maxrate', '90M', '-bufsize', '180M', out]);
       if (!args.keep) fs.rmSync(tmp, { recursive: true, force: true });
     } else { console.error(`unknown --upscale ${mode}`); process.exit(1); }
