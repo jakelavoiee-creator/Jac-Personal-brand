@@ -1,0 +1,203 @@
+{
+ "source": "BLG visuals.mp4",
+ "fps": 60,
+ "width": 1920,
+ "height": 1080,
+ "bpm_note": "exact loops are 4 bars at ~120 BPM (480 frames = 8.000 s) or 2 bars (240 frames)",
+ "loops": [
+  {
+   "name": "01-symbols-a",
+   "start": 0,
+   "frames": 439,
+   "type": "whole-loop"
+  },
+  {
+   "name": "02-portal-lightning",
+   "start": 439,
+   "frames": 390,
+   "type": "crossfade-loop",
+   "xfade": 60
+  },
+  {
+   "name": "03-iridescent-vortex",
+   "start": 829,
+   "frames": 455,
+   "type": "crossfade-loop",
+   "xfade": 60
+  },
+  {
+   "name": "04-smoke-vortex",
+   "start": 1284,
+   "frames": 479,
+   "type": "exact-loop"
+  },
+  {
+   "name": "05-twin-light-bars",
+   "start": 1818,
+   "frames": 480,
+   "type": "exact-loop"
+  },
+  {
+   "name": "06-diagonal-light-bars",
+   "start": 2536,
+   "frames": 480,
+   "type": "exact-loop"
+  },
+  {
+   "name": "07-lightning-columns",
+   "start": 3296,
+   "frames": 912,
+   "type": "whole-loop"
+  },
+  {
+   "name": "08-portal-storm",
+   "start": 4208,
+   "frames": 1080,
+   "type": "crossfade-loop",
+   "xfade": 60
+  },
+  {
+   "name": "09-light-slash",
+   "start": 5288,
+   "frames": 477,
+   "type": "whole-loop"
+  },
+  {
+   "name": "10-symbols-b",
+   "start": 5765,
+   "frames": 239,
+   "type": "exact-loop"
+  },
+  {
+   "name": "11-symbols-c",
+   "start": 6258,
+   "frames": 241,
+   "type": "exact-loop"
+  },
+  {
+   "name": "12-lightning-nodes-a",
+   "start": 6789,
+   "frames": 323,
+   "type": "crossfade-loop",
+   "xfade": 30
+  },
+  {
+   "name": "13-lightning-nodes-b",
+   "start": 7112,
+   "frames": 239,
+   "type": "exact-loop"
+  },
+  {
+   "name": "14-golden-explosion",
+   "start": 7448,
+   "frames": 901,
+   "type": "one-shot"
+  },
+  {
+   "name": "15-orb-flash",
+   "start": 8349,
+   "frames": 92,
+   "type": "one-shot"
+  },
+  {
+   "name": "16-kaleido-smoke-a",
+   "start": 8441,
+   "frames": 449,
+   "type": "exact-loop"
+  },
+  {
+   "name": "17-kaleido-smoke-b",
+   "start": 8917,
+   "frames": 477,
+   "type": "exact-loop"
+  },
+  {
+   "name": "18-smoke-triangle",
+   "start": 9618,
+   "frames": 480,
+   "type": "exact-loop"
+  },
+  {
+   "name": "19-smoke-corner-blink",
+   "start": 10119,
+   "frames": 240,
+   "type": "exact-loop"
+  },
+  {
+   "name": "20-smoke-horizon",
+   "start": 10618,
+   "frames": 479,
+   "type": "exact-loop"
+  },
+  {
+   "name": "21-smoke-puffs-lines",
+   "start": 11552,
+   "frames": 295,
+   "type": "crossfade-loop",
+   "xfade": 30
+  },
+  {
+   "name": "22-spiral-rings",
+   "start": 11847,
+   "frames": 516,
+   "type": "crossfade-loop",
+   "xfade": 30
+  },
+  {
+   "name": "23-smoke-ring-tunnel",
+   "start": 12363,
+   "frames": 480,
+   "type": "exact-loop"
+  },
+  {
+   "name": "24-vertical-ring-tunnel",
+   "start": 12969,
+   "frames": 423,
+   "type": "crossfade-loop",
+   "xfade": 60
+  },
+  {
+   "name": "25-golden-clouds-lines",
+   "start": 13392,
+   "frames": 479,
+   "type": "exact-loop"
+  },
+  {
+   "name": "26-blue-smoke-orbs",
+   "start": 13959,
+   "frames": 479,
+   "type": "exact-loop"
+  },
+  {
+   "name": "27-horizon-line-smoke",
+   "start": 14795,
+   "frames": 479,
+   "type": "exact-loop"
+  },
+  {
+   "name": "28-horizon-line-smoke-b",
+   "start": 15512,
+   "frames": 480,
+   "type": "exact-loop"
+  },
+  {
+   "name": "29-vertical-lines-smoke",
+   "start": 16079,
+   "frames": 449,
+   "type": "crossfade-loop",
+   "xfade": 60
+  },
+  {
+   "name": "30-vertical-orbs-smoke",
+   "start": 16528,
+   "frames": 480,
+   "type": "exact-loop"
+  },
+  {
+   "name": "31-diagonal-line-smoke",
+   "start": 17499,
+   "frames": 480,
+   "type": "exact-loop"
+  }
+ ]
+}
