@@ -1,0 +1,341 @@
+{
+ "3": [
+  {
+   "file": "BLG 3 batches - 1 of 3 (loops 01-08).mp4",
+   "loops": [
+    {
+     "name": "01-symbols-a",
+     "start_frame": 0,
+     "frames": 439
+    },
+    {
+     "name": "02-portal-lightning",
+     "start_frame": 439,
+     "frames": 330
+    },
+    {
+     "name": "03-iridescent-vortex",
+     "start_frame": 769,
+     "frames": 395
+    },
+    {
+     "name": "04-smoke-vortex",
+     "start_frame": 1164,
+     "frames": 479
+    },
+    {
+     "name": "05-twin-light-bars",
+     "start_frame": 1643,
+     "frames": 480
+    },
+    {
+     "name": "06-diagonal-light-bars",
+     "start_frame": 2123,
+     "frames": 480
+    },
+    {
+     "name": "07-lightning-columns",
+     "start_frame": 2603,
+     "frames": 912
+    },
+    {
+     "name": "08-portal-storm",
+     "start_frame": 3515,
+     "frames": 1020
+    }
+   ]
+  },
+  {
+   "file": "BLG 3 batches - 2 of 3 (loops 09-20).mp4",
+   "loops": [
+    {
+     "name": "09-light-slash",
+     "start_frame": 0,
+     "frames": 477
+    },
+    {
+     "name": "10-symbols-b",
+     "start_frame": 477,
+     "frames": 239
+    },
+    {
+     "name": "11-symbols-c",
+     "start_frame": 716,
+     "frames": 241
+    },
+    {
+     "name": "12-lightning-nodes-a",
+     "start_frame": 957,
+     "frames": 293
+    },
+    {
+     "name": "13-lightning-nodes-b",
+     "start_frame": 1250,
+     "frames": 239
+    },
+    {
+     "name": "14-golden-explosion",
+     "start_frame": 1489,
+     "frames": 901
+    },
+    {
+     "name": "15-orb-flash",
+     "start_frame": 2390,
+     "frames": 92
+    },
+    {
+     "name": "16-kaleido-smoke-a",
+     "start_frame": 2482,
+     "frames": 449
+    },
+    {
+     "name": "17-kaleido-smoke-b",
+     "start_frame": 2931,
+     "frames": 477
+    },
+    {
+     "name": "18-smoke-triangle",
+     "start_frame": 3408,
+     "frames": 480
+    },
+    {
+     "name": "19-smoke-corner-blink",
+     "start_frame": 3888,
+     "frames": 240
+    },
+    {
+     "name": "20-smoke-horizon",
+     "start_frame": 4128,
+     "frames": 479
+    }
+   ]
+  },
+  {
+   "file": "BLG 3 batches - 3 of 3 (loops 21-30).mp4",
+   "loops": [
+    {
+     "name": "21-smoke-puffs-lines",
+     "start_frame": 0,
+     "frames": 265
+    },
+    {
+     "name": "22-spiral-rings",
+     "start_frame": 265,
+     "frames": 486
+    },
+    {
+     "name": "23-smoke-ring-tunnel",
+     "start_frame": 751,
+     "frames": 480
+    },
+    {
+     "name": "24-vertical-ring-tunnel",
+     "start_frame": 1231,
+     "frames": 363
+    },
+    {
+     "name": "25-golden-clouds-lines",
+     "start_frame": 1594,
+     "frames": 479
+    },
+    {
+     "name": "26-blue-smoke-orbs",
+     "start_frame": 2073,
+     "frames": 479
+    },
+    {
+     "name": "27-horizon-line-smoke",
+     "start_frame": 2552,
+     "frames": 479
+    },
+    {
+     "name": "28-horizon-line-smoke-b",
+     "start_frame": 3031,
+     "frames": 480
+    },
+    {
+     "name": "29-vertical-lines-smoke",
+     "start_frame": 3511,
+     "frames": 389
+    },
+    {
+     "name": "30-vertical-orbs-smoke",
+     "start_frame": 3900,
+     "frames": 480
+    }
+   ]
+  }
+ ],
+ "4": [
+  {
+   "file": "BLG 4 batches - 1 of 4 (loops 01-07).mp4",
+   "loops": [
+    {
+     "name": "01-symbols-a",
+     "start_frame": 0,
+     "frames": 439
+    },
+    {
+     "name": "02-portal-lightning",
+     "start_frame": 439,
+     "frames": 330
+    },
+    {
+     "name": "03-iridescent-vortex",
+     "start_frame": 769,
+     "frames": 395
+    },
+    {
+     "name": "04-smoke-vortex",
+     "start_frame": 1164,
+     "frames": 479
+    },
+    {
+     "name": "05-twin-light-bars",
+     "start_frame": 1643,
+     "frames": 480
+    },
+    {
+     "name": "06-diagonal-light-bars",
+     "start_frame": 2123,
+     "frames": 480
+    },
+    {
+     "name": "07-lightning-columns",
+     "start_frame": 2603,
+     "frames": 912
+    }
+   ]
+  },
+  {
+   "file": "BLG 4 batches - 2 of 4 (loops 08-14).mp4",
+   "loops": [
+    {
+     "name": "08-portal-storm",
+     "start_frame": 0,
+     "frames": 1020
+    },
+    {
+     "name": "09-light-slash",
+     "start_frame": 1020,
+     "frames": 477
+    },
+    {
+     "name": "10-symbols-b",
+     "start_frame": 1497,
+     "frames": 239
+    },
+    {
+     "name": "11-symbols-c",
+     "start_frame": 1736,
+     "frames": 241
+    },
+    {
+     "name": "12-lightning-nodes-a",
+     "start_frame": 1977,
+     "frames": 293
+    },
+    {
+     "name": "13-lightning-nodes-b",
+     "start_frame": 2270,
+     "frames": 239
+    },
+    {
+     "name": "14-golden-explosion",
+     "start_frame": 2509,
+     "frames": 901
+    }
+   ]
+  },
+  {
+   "file": "BLG 4 batches - 3 of 4 (loops 15-23).mp4",
+   "loops": [
+    {
+     "name": "15-orb-flash",
+     "start_frame": 0,
+     "frames": 92
+    },
+    {
+     "name": "16-kaleido-smoke-a",
+     "start_frame": 92,
+     "frames": 449
+    },
+    {
+     "name": "17-kaleido-smoke-b",
+     "start_frame": 541,
+     "frames": 477
+    },
+    {
+     "name": "18-smoke-triangle",
+     "start_frame": 1018,
+     "frames": 480
+    },
+    {
+     "name": "19-smoke-corner-blink",
+     "start_frame": 1498,
+     "frames": 240
+    },
+    {
+     "name": "20-smoke-horizon",
+     "start_frame": 1738,
+     "frames": 479
+    },
+    {
+     "name": "21-smoke-puffs-lines",
+     "start_frame": 2217,
+     "frames": 265
+    },
+    {
+     "name": "22-spiral-rings",
+     "start_frame": 2482,
+     "frames": 486
+    },
+    {
+     "name": "23-smoke-ring-tunnel",
+     "start_frame": 2968,
+     "frames": 480
+    }
+   ]
+  },
+  {
+   "file": "BLG 4 batches - 4 of 4 (loops 24-30).mp4",
+   "loops": [
+    {
+     "name": "24-vertical-ring-tunnel",
+     "start_frame": 0,
+     "frames": 363
+    },
+    {
+     "name": "25-golden-clouds-lines",
+     "start_frame": 363,
+     "frames": 479
+    },
+    {
+     "name": "26-blue-smoke-orbs",
+     "start_frame": 842,
+     "frames": 479
+    },
+    {
+     "name": "27-horizon-line-smoke",
+     "start_frame": 1321,
+     "frames": 479
+    },
+    {
+     "name": "28-horizon-line-smoke-b",
+     "start_frame": 1800,
+     "frames": 480
+    },
+    {
+     "name": "29-vertical-lines-smoke",
+     "start_frame": 2280,
+     "frames": 389
+    },
+    {
+     "name": "30-vertical-orbs-smoke",
+     "start_frame": 2669,
+     "frames": 480
+    }
+   ]
+  }
+ ]
+}
